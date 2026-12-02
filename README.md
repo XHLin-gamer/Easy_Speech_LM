@@ -5,19 +5,19 @@
 
 @keito0tada が章ごとに PR（Pull Request）を作成してくれました。以下の手順でレビューと修正を行ってください。
 
-![章ごとのPR一覧](chaps/image/prScrShot.png)
+<img src="chaps/image/prScrShot.png" width="300" alt="章ごとのPR一覧">
 
 #### 1行以内に収まる軽微な修正の場合
 
-GitHubのSuggestion機能を使うと、1行程度の修正を素早く提案・反映できます。
+GitHubのSuggestion機能を使うと、1行程度の修正を素早くCommitできます。
 
 1. 修正したい行の左側に表示される `+` ボタンをクリックします。
 
-   ![コメントを追加したい行のプラスボタンを押す画面](chaps/image/conversationの作り方1.jpg)
+   <img src="chaps/image/conversationの作り方1.jpg" width="300" alt="コメントを追加したい行のプラスボタンを押す画面">
 
 2. 入力欄の **Suggestion** 機能を使って修正案を入力・投稿すると、後から簡単に Commit して反映できます。
 
-   ![Suggestion欄に修正案を入力する画面](chaps/image/Conversationの作り方2.jpg)
+   <img src="chaps/image/Conversationの作り方2.jpg" width="300" alt="Suggestion欄に修正案を入力する画面">
 
 #### より大掛かりな修正が必要な場合
 
