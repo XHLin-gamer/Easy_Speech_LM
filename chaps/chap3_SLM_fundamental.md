@@ -8,7 +8,7 @@
 
 ## 自己回帰言語モデル
 
-つむぎ：復習はあーしが。Qwen3の1.7Bを例にすると、こんな三段だよ。
+つむぎ：復習はあーしが。例えばQwen3の1.7Bは、こんな感じの三段の構造だよ。
 
 <!-- 図：埋め込み表 → Transformer層 × L → 出力層（LMヘッド） -->
 ![alt text](assets/chap3_SLM/images/language_model_architecture.png)
