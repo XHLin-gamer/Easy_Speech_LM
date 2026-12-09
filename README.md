@@ -28,7 +28,7 @@ GitHubのSuggestion機能を使うと、1行程度の修正を素早くCommitで
 |---|:---:|:---:|---|
 | [1. 序論](chaps/chap1_intro.md)|  〇| WIP |  |
 | [2. Neural Codec：連続から離散へ](chaps/chap2_tokenizer.md) | 〇 |  |  |
-| [3. 音声言語モデル基礎](chaps/chap3_SLM_fundamental.md) | 〇 |  |  |
+| [3. 音声言語モデル基礎](chaps/chap3_SLM_fundamental.md) | 〇 | WIP |  |
 | [4. 音声言語モデルの利用とその先の課題](chaps/chap4_responsible_usage.md)| 〇 |  |  |
 | [5. 結論](chaps/chap5_conclusion.md) |  |  |  |
 | 後書き |  |  |  |
