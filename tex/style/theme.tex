@@ -1,0 +1,59 @@
+% =====================================================================
+%  テーマ：色・フォント・見出し
+% =====================================================================
+
+% ---- 色 --------------------------------------------------------------
+\definecolor{MetanPink}{HTML}{D23A7E}
+\definecolor{ZundaGreen}{HTML}{5FA832}
+\definecolor{TsumugiYellow}{HTML}{E39400}
+\definecolor{TsukuyomiNavy}{HTML}{4B4F8C}
+\definecolor{BoardGreen}{HTML}{2E4A3A}
+\definecolor{BoardFrame}{HTML}{8A5A2B}
+\definecolor{Chalk}{HTML}{F4E27A}
+\definecolor{Ink}{HTML}{2B2B3A}
+\definecolor{Accent}{HTML}{3D5AA8}
+
+% ---- フォント・強調 ----------------------------------------------------
+\newjfontfamily\HeavyGothic{HaranoAjiGothic-Heavy.otf}[BoldFont=HaranoAjiGothic-Heavy.otf]
+\newcommand\kw[1]{{\gtfamily\bfseries\color{Accent}#1}}   % 重要語
+
+% 3色ライン（めたん・ずんだもん・つむぎ）を幅 #1、高さ #2 で描く（tikz内で使用）
+\newcommand\TriColorBar[2]{%
+  \fill[MetanPink]     (0,0)         rectangle (0.333*#1,#2);
+  \fill[ZundaGreen]    (0.333*#1,0)  rectangle (0.667*#1,#2);
+  \fill[TsumugiYellow] (0.667*#1,0)  rectangle (#1,#2);}
+
+% ---- 章見出し ----------------------------------------------------------
+\newcommand\ChapterBanner[2]{%
+  \begin{tikzpicture}
+    \fill[Accent] (0,0) rectangle (\linewidth,24mm);
+    \TriColorBar{\linewidth}{1.6mm}
+    \if\relax\detokenize{#1}\relax\else
+      \node[anchor=north west,text=white,font=\sffamily\bfseries\large]
+        at (4mm,21.5mm) {CHAPTER~\thechapter};\fi
+    \node[anchor=south west,text=white,font=\HeavyGothic\fontsize{20pt}{24pt}\selectfont]
+      at (4mm,3.2mm) {#2};
+  \end{tikzpicture}}
+\ModifyHeading{chapter}{%
+  label_format={第\thechapter 章},
+  format={\ChapterBanner{#1}{#2}},
+  lines=5, indent=0pt, align=left}
+
+% ---- 節見出し ----------------------------------------------------------
+\newcommand\SectionBanner[2]{%
+  \begin{tikzpicture}[baseline=(t.base)]
+    \node[anchor=south west,fill=Accent,text=white,font=\sffamily\bfseries,
+          minimum height=6mm,inner xsep=2.2mm] (n) at (0,0) {#1};
+    \node[anchor=west,font=\HeavyGothic\Large,text=Ink,inner xsep=2.5mm] (t)
+      at (n.east) {#2};
+    \draw[Accent,line width=1.2pt] (0.6pt,0) -- (\linewidth-0.6pt,0);
+  \end{tikzpicture}}
+\ModifyHeading{section}{%
+  label_format={\thechapter.\arabic{section}},
+  format={\SectionBanner{#1}{#2}},
+  lines=2, before_lines=1, indent=0pt}
+
+% 図が節をまたがないように：前の節の図はここまでに出し切り、
+% 節見出しのあるページでは見出しより上に図を置かない
+\let\yuruOrigSection\section
+\renewcommand\section{\FloatBarrier\suppressfloats[t]\yuruOrigSection}

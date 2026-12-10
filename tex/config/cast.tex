@@ -1,0 +1,59 @@
+% =====================================================================
+%  登場人物の定義
+%
+%  \DefineCharacter{<キー>}{<オプション>} で、次のものが自動で使えるようになります。
+%    ・セリフ環境     \begin{<キー>}[<表情>] ... \end{<キー>}
+%    ・アイコン       \CharIcon[<サイズ>]{<キー>}[<表情>]
+%    ・プロフィール   \CastProfile{<キー>}
+%
+%  オプション:
+%    name     表示名            short    短い呼び名
+%    color    テーマ色          initial  画像がないときの丸アイコンの文字
+%    side     left / right（吹き出しでのアイコンの位置）
+%    dir      chaps/assets/shared/characters/ 以下の画像フォルダ名
+%    profile  「登場人物」ページの紹介文
+%
+%  表情の一覧は config/faces.tex を参照（neutral, smile, surprised, thinking など）。
+% =====================================================================
+
+\DefineCharacter{metan}{
+  name     = 四国めたん,
+  short    = めたん,
+  color    = MetanPink,
+  initial  = め,
+  side     = left,
+  dir      = 四国めたん,
+  profile  = {本日の進行役。ワークショップの講師として、音声言語モデルの仕組みを順を追って解説する。},
+}
+
+\DefineCharacter{zunda}{
+  name     = ずんだもん,
+  short    = ずんだもん,
+  color    = ZundaGreen,
+  initial  = ず,
+  side     = right,
+  dir      = ずんだもん,
+  profile  = {音声合成も深層学習も初心者。わからないことは何でも素直に聞いてくれる、頼もしい質問係。},
+}
+
+\DefineCharacter{tsumugi}{
+  name     = 春日部つむぎ,
+  short    = つむぎ,
+  color    = TsumugiYellow,
+  initial  = つ,
+  side     = right,
+  dir      = 春日部つむぎ,
+  profile  = {普段は言語モデルを調べているけれど、音声は初めて。テキスト側の知識で話を補ってくれる。},
+}
+
+% 第4章のナレーション役（立ち絵のみのため、表情テーブルは未登録＝丸アイコン表示）
+\DefineCharacter{tsukuyomi}{
+  name     = つくよみちゃん,
+  short    = つくよみちゃん,
+  color    = TsukuyomiNavy,
+  initial  = よ,
+  side     = left,
+  dir      = つくよみちゃん,
+}
+
+\input{config/faces}

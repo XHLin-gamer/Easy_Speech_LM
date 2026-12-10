@@ -1,0 +1,36 @@
+% =====================================================================
+%  コード
+%
+%  \begin{codeblock} ... \end{codeblock}               Python のコードブロック
+%  \begin{codeblock}[language={}] ... \end{codeblock}  プロンプトなど言語なし
+%  \code{F.mse_loss(q, z)}                   本文中のコード（吹き出しの中でも可）
+% =====================================================================
+\tcbuselibrary{listings}
+
+\definecolor{CodeBack}{HTML}{F6F7FB}
+\definecolor{CodeComment}{HTML}{6A7B8C}
+\definecolor{CodeKeyword}{HTML}{3D5AA8}
+\definecolor{CodeString}{HTML}{B5521B}
+
+\lstdefinestyle{yuru}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{CodeKeyword}\bfseries,
+  commentstyle=\color{CodeComment},
+  stringstyle=\color{CodeString},
+  showstringspaces=false,
+  columns=fullflexible, keepspaces=true,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{CodeComment}{$\hookrightarrow$}\space},
+  upquote=true,
+}
+
+% !O{} = 改行を読み飛ばさない（1行目が # で始まるコードでも壊れない）
+\DeclareTCBListing{codeblock}{!O{}}{enhanced,breakable,
+  listing only,
+  listing options={style=yuru,#1},
+  colback=CodeBack,colframe=Accent!35,boxrule=0.5pt,arc=1.5mm,
+  left=2mm,right=2mm,top=0.5mm,bottom=0.5mm,
+  before skip=6pt,after skip=8pt}
+
+\newcommand\code[1]{{\ttfamily\color{Ink}\detokenize{#1}}}

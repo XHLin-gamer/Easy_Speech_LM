@@ -1,0 +1,138 @@
+% =====================================================================
+%  キャラクター：定義・アイコン・吹き出し
+%
+%  キャラクターそのものは config/cast.tex で定義します。ここは仕組みだけ。
+% =====================================================================
+\makeatletter
+
+% ---- データ格納 --------------------------------------------------------
+%  \CharData{<キー>}{<項目>} で定義値を取り出す（展開可能）
+\newcommand\CharData[2]{\csname yuru@char@#1@#2\endcsname}
+\newcommand\yuru@charfields{name,short,color,initial,side,dir,profile}
+
+\pgfkeys{/yuru/char/.is family, /yuru/char,
+  name/.store in=\yuru@c@name,       short/.store in=\yuru@c@short,
+  color/.store in=\yuru@c@color,     initial/.store in=\yuru@c@initial,
+  dir/.store in=\yuru@c@dir,
+  profile/.store in=\yuru@c@profile,
+  side/.is choice, side/left/.code={\def\yuru@c@side{left}},
+  side/right/.code={\def\yuru@c@side{right}},
+}
+
+% \DefineCharacter{<キー>}{<key=value>}
+%   → 環境 <キー>（オプション引数で表情）も同時に定義する
+\NewDocumentCommand\DefineCharacter{m m}{%
+  \pgfkeys{/yuru/char, name={#1}, short={}, color=Ink, initial={?},
+           side=left, dir={}, profile={},#2}% ← #2 の前に空白を入れない（pgfkeys は空白を1つしか除去しない）
+  \@for\yuru@f:=\yuru@charfields\do{%
+    \expandafter\let\csname yuru@char@#1@\yuru@f\expandafter\endcsname
+                    \csname yuru@c@\yuru@f\endcsname}%
+  \NewDocumentEnvironment{#1}{O{neutral} +b}{\Talk{#1}[##1]{##2}}{}%
+}
+
+% \DefineFace{<キー>}{<表情>}{<ファイル名（拡張子なし）>}
+\newcommand\DefineFace[3]{\expandafter\def\csname yuru@face@#1@#2\endcsname{#3}}
+
+% 表情 → 画像パス（\yuru@facefile に格納。なければ空）
+\newcommand\CharDir{\AssetDir/shared/characters}
+\newcommand\yuru@setface[2]{%
+  \ifcsname yuru@face@#1@#2\endcsname
+    \edef\yuru@facefile{\CharDir/\CharData{#1}{dir}/\csname yuru@face@#1@#2\endcsname.png}%
+  \else
+    \def\yuru@facefile{}%
+    \ifcsname yuru@face@#1@neutral\endcsname
+      \PackageWarning{yuru}{Unknown face `#2' for `#1'; using `neutral'}%
+      \yuru@setface{#1}{neutral}%
+    \fi
+  \fi}
+
+% ---- アイコン ----------------------------------------------------------
+%  \CharIcon[<直径>]{<キー>}[<表情>]
+%  表情画像があれば丸く切り抜いて表示、なければ頭文字の丸アイコン
+\newlength\yuru@d
+\NewDocumentCommand\CharIcon{O{13mm} m O{neutral}}{%
+  \begingroup
+    \setlength\yuru@d{#1}%
+    \edef\yuru@col{\CharData{#2}{color}}%
+    \yuru@setface{#2}{#3}%
+    \ifx\yuru@facefile\@empty \yuru@initialicon{#2}%
+    \else \IfFileExists{\yuru@facefile}{\yuru@faceicon}{\yuru@initialicon{#2}}%
+    \fi
+  \endgroup}
+\newcommand\yuru@faceicon{%
+  \begin{tikzpicture}
+    \begin{scope}
+      \clip (0,0) circle[radius=0.5\yuru@d];
+      \fill[white] (0,0) circle[radius=0.5\yuru@d];
+      \node[inner sep=0pt] at (0,-0.14\yuru@d)
+        {\includegraphics[width=1.55\yuru@d]{\yuru@facefile}};
+    \end{scope}
+    \draw[\yuru@col,line width=1.1pt] (0,0) circle[radius=0.5\yuru@d];
+  \end{tikzpicture}}
+\newcommand\yuru@initialicon[1]{%
+  \tikz\node[circle,fill=\yuru@col!15,draw=\yuru@col,line width=1.2pt,
+             minimum size=\yuru@d,inner sep=0pt,
+             font=\HeavyGothic\Large,text=\yuru@col!80!black]{\CharData{#1}{initial}};}
+
+% ---- 吹き出し ----------------------------------------------------------
+\tcbset{
+  talk/.style={enhanced,arc=2.5mm,boxrule=0.9pt,
+    left=2mm,right=2mm,top=1mm,bottom=1mm,
+    fontupper=\normalsize,before upper={\parindent=0pt\parskip=0.3\baselineskip}},
+  tail left/.style={overlay={\fill[#1] ([yshift=-3.2mm]frame.north west)
+      -- ++(-2.2mm,-0.9mm) -- ++(2.2mm,-1.6mm) -- cycle;}},
+  tail right/.style={overlay={\fill[#1] ([yshift=-3.2mm]frame.north east)
+      -- ++(2.2mm,-0.9mm) -- ++(-2.2mm,-1.6mm) -- cycle;}},
+}
+\def\yuru@right{right}
+% レイアウト調整用（ページ数を詰めたいときはここを小さく）
+\newlength\TalkIconSize  \setlength\TalkIconSize{10mm}  % アイコンの直径
+\newlength\TalkIconWidth \setlength\TalkIconWidth{11mm} % アイコン欄の幅
+\newlength\TalkGap       \setlength\TalkGap{2.5mm}      % アイコンと吹き出しの間
+\newlength\TalkSkip      \setlength\TalkSkip{2pt}       % セリフ同士の間隔
+\newif\ifTalkShowName    \TalkShowNamefalse             % アイコンの下に名前を出すか
+
+% アイコン（＋名前）
+\newcommand\yuru@iconblock[2]{%
+  \begin{minipage}[t]{\TalkIconWidth}\vspace{0pt}\centering
+    \CharIcon[\TalkIconSize]{#1}[#2]%
+    \ifTalkShowName\par\vspace{1pt}%
+      {\fontsize{6.5pt}{7pt}\selectfont\gtfamily\bfseries
+       \color{\CharData{#1}{color}!75!black}\CharData{#1}{name}}%
+    \fi
+  \end{minipage}}
+% 吹き出し本体  #1: left/right  #2: 本文
+\newcommand\yuru@bubble[2]{%
+  \begin{minipage}[t]{\dimexpr\linewidth-\TalkIconWidth-\TalkGap\relax}\vspace{0pt}%
+    \begin{tcolorbox}[talk,colframe=\yuru@col,colback=\yuru@col!5,tail #1=\yuru@col]
+      #2%
+    \end{tcolorbox}%
+  \end{minipage}}
+
+% \Talk{<キー>}[<表情>]{<本文>}  ── 通常は \begin{<キー>}...\end{<キー>} 経由で使う
+\NewDocumentCommand\Talk{m O{neutral} +m}{%
+  \par\addvspace{\TalkSkip}%
+  \begingroup
+  \edef\yuru@col{\CharData{#1}{color}}%
+  \edef\yuru@side{\CharData{#1}{side}}%
+  \begin{savenotes}\noindent
+  \ifx\yuru@side\yuru@right
+    \yuru@bubble{right}{#3}\hspace{\TalkGap}\yuru@iconblock{#1}{#2}%
+  \else
+    \yuru@iconblock{#1}{#2}\hspace{\TalkGap}\yuru@bubble{left}{#3}%
+  \fi
+  \par\end{savenotes}%
+  \endgroup
+  \addvspace{\TalkSkip}}
+
+% ---- 登場人物紹介 ------------------------------------------------------
+%  \CastProfile{<キー>}[<表情>]
+\NewDocumentCommand\CastProfile{m O{smile}}{%
+  \noindent
+  \begin{minipage}[c]{16mm}\CharIcon[16mm]{#1}[#2]\end{minipage}\hspace{4mm}%
+  \begin{minipage}[c]{\dimexpr\linewidth-20mm\relax}
+    {\HeavyGothic\large\color{\CharData{#1}{color}!80!black}\CharData{#1}{name}}\par
+    \smallskip\CharData{#1}{profile}
+  \end{minipage}\par\vspace{10pt}}
+
+\makeatother

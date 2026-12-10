@@ -1,0 +1,35 @@
+% =====================================================================
+%  扉
+% =====================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  % 上部の帯と3色ライン
+  \fill[Accent] (current page.north west) rectangle ([yshift=-95mm]current page.north east);
+  \begin{scope}[shift={([yshift=-98mm]current page.north west)}]
+    \TriColorBar{\paperwidth}{3mm}
+  \end{scope}
+  % 音声波形っぽい飾り
+  \foreach \i in {0,...,59}{
+    \pgfmathsetmacro\h{3+14*abs(sin(\i*23))*abs(cos(\i*7))}
+    \fill[white,opacity=0.18]
+      ([xshift=14mm+\i*3mm,yshift=-80mm]current page.north west)
+      rectangle ++(1.6mm,\h mm);}
+  % タイトル
+  \node[anchor=north west,text=white,font=\sffamily\bfseries\large]
+    at ([xshift=18mm,yshift=-22mm]current page.north west) {\EventName{} 新刊};
+  \node[anchor=north west,text=white,font=\HeavyGothic\fontsize{32pt}{38pt}\selectfont]
+    at ([xshift=18mm,yshift=-36mm]current page.north west) {\BookTitle};
+  \node[anchor=north west,text=white,font=\gtfamily\bfseries\Large]
+    at ([xshift=18mm,yshift=-56mm]current page.north west) {\BookSubtitle};
+  % キャラクター
+  \foreach \key/\x in {metan/-40mm, zunda/0mm, tsumugi/40mm}{
+    \node at ([xshift=\x,yshift=-150mm]current page.north) {\CharIcon[22mm]{\key}[smile]};
+    \node[font=\gtfamily\small,text=Ink]
+      at ([xshift=\x,yshift=-166mm]current page.north) {\CharData{\key}{name}};}
+  % サークル・著者
+  \node[anchor=south,font=\gtfamily\large,text=Ink]
+    at ([yshift=28mm]current page.south) {\CircleName};
+  \node[anchor=south,font=\small,text=Ink!70]
+    at ([yshift=20mm]current page.south) {\AuthorName};
+\end{tikzpicture}
+\end{titlepage}

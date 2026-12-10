@@ -1,0 +1,12 @@
+<|im_start|>system
+convert the provided text to speech reference to the following:
+
+Text:
+<|speaker:0|>また、東寺のように、五大明王と呼ばれる、主要な明王の中央に配されることも多い。
+
+Speech:
+{参考音声のトークン：10段 × 149フレーム}<|im_end|>
+<|im_start|>user
+<|speaker:0|>吾輩は猫である。名前はまだない。<|im_end|>
+<|im_start|>assistant
+<|voice|>

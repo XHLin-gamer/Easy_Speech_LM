@@ -1,0 +1,110 @@
+% =====================================================================
+%  囲み：板書・まとめ・音声サンプル・休憩・参考文献
+% =====================================================================
+
+% ---- 板書（黒板） ------------------------------------------------------
+%  \Bansho{<主文>}                         1行の板書
+%  \Bansho{<主文>}[<副文>]                 2行目を小さめに添える
+%  \Bansho[<ラベル>]{<主文>}[<副文>]        左上のラベルを変える（既定：板書）
+%  \begin{bansho}[<ラベル>] ... \end{bansho}  自由に書く場合
+%  \chalk{...}                             黄色チョークで強調
+\newtcolorbox{bansho}[1][板書]{enhanced,
+  colback=BoardGreen,colframe=BoardFrame,boxrule=1.8mm,arc=1mm,
+  coltext=white,halign=flush center,
+  fontupper=\gtfamily\sffamily\large,
+  left=4mm,right=4mm,top=1.8mm,bottom=1.8mm,
+  width=0.8\linewidth,center,
+  before skip=4pt,after skip=5pt,
+  overlay={%
+    % ラベル
+    \node[anchor=north west,font=\sffamily\scriptsize\bfseries,
+          fill=white,text=BoardGreen,rounded corners=1pt,inner sep=1.5pt]
+      at ([xshift=1mm,yshift=-1mm]interior.north west) {#1};
+    % 黒板消しとチョーク
+    \fill[white!90!BoardGreen] ([xshift=-12mm,yshift=-0.3mm]interior.south east)
+      rectangle ++(6mm,1.4mm);
+    \fill[Chalk] ([xshift=-17mm,yshift=-0.1mm]interior.south east)
+      rectangle ++(3mm,0.7mm);}}
+\newcommand\chalk[1]{{\color{Chalk}#1}}
+\NewDocumentCommand\Bansho{O{板書} m o}{%
+  \begin{bansho}[#1]
+    #2\IfValueT{#3}{\par{\normalsize #3}}%
+  \end{bansho}}
+
+% ---- まとめ ------------------------------------------------------------
+%  \begin{matome}{<タイトル>} ... \end{matome}
+\newtcolorbox{matome}[1]{enhanced,
+  colback=yellow!6,colframe=Ink,boxrule=0.8pt,arc=1.5mm,
+  title={#1},fonttitle=\gtfamily\bfseries,
+  attach boxed title to top left={xshift=4mm,yshift=-2.5mm},
+  boxed title style={colback=Ink,arc=1mm,boxrule=0pt},
+  top=3mm,bottom=1.5mm,before skip=7pt,after skip=5pt}
+
+% ---- 音声サンプル（紙面では番号だけを表示し、公式ページで再生） ------------
+%  \AudioSample{<ファイル名>}{<説明>}   → 「♪ 音声 3　説明」の1行
+%  \VideoSample{<ファイル名>}{<説明>}   → 「▶ 動画 1　説明」の1行
+%  複数を並べて聞き比べる場合（1行に詰めて並べる）:
+%    \begin{AudioGrid}
+%      \AudioItem{<ファイル名>}{<ラベル>}  ...
+%    \end{AudioGrid}
+%
+%  番号は登場順に自動で振られます。番号とファイルの対応表は
+%  ビルドのたびに build/main-media.txt に書き出されます（公式ページ作成用）。
+\makeatletter
+\newcounter{audiosample}
+\newcounter{videosample}
+\newwrite\yuru@medialog
+\immediate\openout\yuru@medialog=\jobname-media.txt
+\newcommand\yuru@logmedia[3]{% #1:種類 #2:ファイル名 #3:説明
+  \immediate\write\yuru@medialog{#1\space|\space\detokenize{#2}\space|\space\detokenize{#3}}}
+
+% 番号タグ（♪ 音声 3）
+\newcommand\MediaTag[2]{% #1:記号 #2:ラベル
+  \tcbox[on line,colback=Accent,colframe=Accent,coltext=white,arc=1mm,boxrule=0pt,
+         left=1.2mm,right=1.2mm,top=0.4mm,bottom=0.4mm,boxsep=0pt,
+         fontupper=\gtfamily\bfseries\small]{#1\,#2}}
+
+\newcommand\yuru@mediasample[5]{% #1:カウンタ #2:記号 #3:種類 #4:ファイル名 #5:説明
+  \refstepcounter{#1}%
+  \yuru@logmedia{#3\arabic{#1}}{#4}{#5}%
+  \par\addvspace{3pt}%
+  {\centering\MediaTag{#2}{#3\,\arabic{#1}}\enspace
+   {\gtfamily\small\color{Accent!80!black}#5}\par}%
+  \addvspace{3pt}}
+\newcommand\AudioSample{\yuru@mediasample{audiosample}{♪}{音声}}
+\newcommand\VideoSample{\yuru@mediasample{videosample}{▶}{動画}}
+
+\NewDocumentEnvironment{AudioGrid}{O{}}% 旧書式の列数指定 [n] は無視
+  {\par\addvspace{3pt}\begingroup\centering}
+  {\par\endgroup\addvspace{3pt}}
+\newcommand\AudioItem[2]{%
+  \refstepcounter{audiosample}%
+  \yuru@logmedia{音声\arabic{audiosample}}{#1}{#2}%
+  \mbox{\MediaTag{♪}{音声\,\arabic{audiosample}}\,%
+        {\gtfamily\small\color{Accent!80!black}#2}}\hskip 1.2em plus 0.5em\relax}
+\makeatother
+
+% ---- 休憩 --------------------------------------------------------------
+\newcommand\Kyukei{%
+  \par\vspace{10pt}\begin{center}
+    \begin{tikzpicture}
+      \draw[Ink!40,line width=0.6pt] (-30mm,0) -- (-9mm,0);
+      \draw[Ink!40,line width=0.6pt] (9mm,0) -- (30mm,0);
+      \node[font=\gtfamily\bfseries,text=Ink!70] {休\quad 憩};
+    \end{tikzpicture}
+  \end{center}}
+
+% ---- お知らせ枠 --------------------------------------------------------
+\newtcolorbox{notice}{colback=black!3,colframe=black!25,boxrule=0.5pt,arc=1mm,
+  fontupper=\small}
+
+% ---- 章末の参考文献 ------------------------------------------------------
+%  \begin{References}[<見出し>]
+%    \item ...
+%  \end{References}
+\NewDocumentEnvironment{References}{O{参考文献・クレジット}}{%
+  \section*{#1}\addcontentsline{toc}{section}{#1}%
+  \begingroup\small
+  \begin{enumerate}[label={[\arabic*]},labelwidth=2em,labelsep=0.6em,
+                    leftmargin=2.8em,align=left,itemsep=3pt]}
+  {\end{enumerate}\endgroup}

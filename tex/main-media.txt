@@ -1,0 +1,26 @@
+音声1 | waveNetJP.wav | WaveNetで合成した音声
+音声2 | VOICEACTRESS100_001.wav | 元の音声（つくよみちゃん）
+音声3 | reconstruct.wav | トークンから復元した音声
+音声4 | assets/chap2_tokenizer/audio/reference_48k.wav | 原音
+音声5 | assets/chap2_tokenizer/audio/opus_2.2k.wav | Opus（約2.2\,kbps）
+音声6 | assets/chap2_tokenizer/audio/qwen3_48k.wav | Neural Codec（同程度のビットレート）
+動画1 | assets/chap2_tokenizer/learningVqvae.mp4 | VQ-VAEの学習の様子
+音声7 | mio_original.wav | 元の音声（つくよみちゃん）
+音声8 | mio_reconstructed.wav | MioCodecで再構築した音声
+音声9 | hiroyuki.wav | 参考音声（ひろゆきさん）
+音声10 | tsukuyomi_hiroyuki.wav | 声だけを入れ替えた音声
+音声11 | source.wav | 元の音声（ケネディ大統領）
+音声12 | tsukuyomi_kennedy.wav | つくよみちゃん変換後
+音声13 | assets/chap2_tokenizer/audio/codebooks_ablation/original.wav | 元の録音
+音声14 | assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k01.wav | 1個（cb0）
+音声15 | assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k02.wav | 2個
+音声16 | assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k03.wav | 3個
+音声17 | assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k05.wav | 5個
+音声18 | assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k09.wav | 9個
+音声19 | assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k16.wav | 16個（すべて）
+音声20 | assets/chap3_SLM/audio/output_kotowaru.wav | MioTTS（参考音声：つくよみちゃん）
+音声21 | assets/chap3_SLM/audio/RAWoutput.wav | MioTTS（参考音声なし）
+音声22 | assets/chap3_SLM/audio/Diooutput.wav | MioTTS（長めのセリフ）
+音声23 | audio/MioTTS/VOICEACTRESS100_001.wav | 元の音声
+音声24 | audio/MioTTS/reconstructed.wav | MioCodecで復元
+音声25 | assets/chap3_SLM/audio/Dio_fish.wav | Fish Audio S2 Pro（同じセリフ）

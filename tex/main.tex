@@ -1,0 +1,61 @@
+%! TeX program = lualatex
+% =====================================================================
+%  ゆる音声合成ワークショップ ── コミケ頒布用 同人誌本文
+%  B5・LuaLaTeX + jlreq
+%
+%  ビルド:  latexmk main.tex        （設定は .latexmkrc。TeX Live 2023 以降推奨）
+%  章だけ:  下の \includeonly のコメントを外す
+%
+%  構成:
+%    config/       書誌情報・登場人物・表情テーブル   ← 書き換えるのは主にここ
+%    style/        見た目と仕組み（見出し・吹き出し・板書・図版 …）
+%    frontmatter/  扉・登場人物
+%    chapters/     本文（chap1.tex, chap2.tex, …）
+%    backmatter/   奥付
+%    ../chaps/assets/  図版・キャラ画像（\AssetDir）
+%
+%  本文で使う主なコマンド:
+%    \begin{metan}[smile] ... \end{metan}     セリフ（zunda / tsumugi / tsukuyomi も同様）
+%    \Bansho{主文}[副文]   \chalk{強調}        板書
+%    \Fig[幅]{パス}{キャプション}  \FigPair{…}{…}{…}{…}
+%    \AudioSample{ファイル名}{説明}           音声サンプル（QRコード）
+%    \begin{matome}{タイトル} ... \end{matome}  まとめ
+%    \kw{重要語}   \Kyukei   \begin{References} \item ... \end{References}
+% =====================================================================
+% openany: 章を左右どちらのページからでも始める（白ページを作らない）
+\documentclass[book,openany,paper=b5,fontsize=9pt,line_length=44zw,gutter=18mm,
+               head_space=17mm,foot_space=15mm]{jlreq}
+
+\input{style/packages}
+\input{config/bookinfo}
+\input{style/theme}
+\input{style/characters}
+\input{style/boxes}
+\input{style/figures}
+\input{style/code}
+\input{config/cast}
+
+\hypersetup{pdftitle={\BookTitle},pdfauthor={\AuthorName}}
+
+% \includeonly{chapters/chap1}
+
+% =====================================================================
+\begin{document}
+
+\input{frontmatter/titlepage}
+
+% \frontmatter
+\input{frontmatter/cast}
+\tableofcontents
+
+% \mainmatter
+\include{chapters/chap1}
+\include{chapters/chap2}
+\include{chapters/chap3}
+\include{chapters/chap4}
+\include{chapters/chap5}
+
+\backmatter
+\input{backmatter/colophon}
+
+\end{document}
