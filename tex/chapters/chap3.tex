@@ -1,0 +1,362 @@
+% =====================================================================
+%  第3章　音声言語モデルの基礎
+%  原稿: chaps/chap3_SLM_fundamental.md
+% =====================================================================
+\chapter{音声言語モデルの基礎}
+
+\begin{metan}[announcing]
+それでは、いよいよトークンから次のトークンを予測する仕組み、「言語モデル」の部分について話を進めよう。
+\end{metan}
+
+\begin{zunda}[thinking]
+いったんストップなのだ。そもそも、言語モデルで音声トークンを処理できるかどうかはまた怪しいのだ。
+\end{zunda}
+
+\begin{tsumugi}[thinking]
+それな。文字と音声じゃ性質が違いすぎない？ テキストで事前学習したモデルを、そんなあっさりと転移学習できるもんなのかな。
+\end{tsumugi}
+
+\begin{metan}[gentle]
+結論から言うと、驚くほどあっさりできちゃうのよ。理由を理解するために、まず言語モデルの構造を復習しよう。
+\end{metan}
+
+% ---------------------------------------------------------------------
+\section{自己回帰言語モデル}
+% ---------------------------------------------------------------------
+\begin{tsumugi}[posing]
+復習はあーしが。例えばQwen3の1.7Bは、こんな感じの三段の構造だよ。
+\end{tsumugi}
+
+\Fig*[\linewidth]{chap3_SLM/images/language_model_architecture}{言語モデルの三段構造：埋め込み表 → Transformer層 → 出力層}
+
+\begin{tsumugi}
+まずは\kw{埋め込み}、要するにトークンを潜在空間のベクトルに変換するよ。といっても、トークンIDごとの値はもうモデルの訓練のときに決まってるから、保存してある表からIDを参照して取り出すだけなんだよね。そのベクトルを保存する表を『埋め込み表』、表からトークンIDを参照することを『埋め込み』って呼ぶんだよ！
+\end{tsumugi}
+\begin{tsumugi}
+  それからは\kw{Transformer層}。Transformerが見ているのは埋め込まれたベクトルだけ！ 中でしっかり計算して、同じ形のベクトル列として出力するんだよね。その出力に、次のトークンを予測するための情報が詰まってるんだ。
+\end{tsumugi}
+\begin{tsumugi}
+最後のベクトルを線形層で語彙サイズ次元のスコアに写し、\kw{次のトークンの確率分布にする}。これを繰り返すことで、長い文章も生成できるってわけ。
+\end{tsumugi}
+
+\begin{zunda}[thinking]
+つまり、語彙量とつながっているのは入口と出口だけ。真ん中のTransformerはベクトル列しか見ていないのだ。
+\end{zunda}
+
+\begin{tsumugi}[grin]
+その通り。だから語彙を増やしたいときは……
+\end{tsumugi}
+
+\begin{zunda}[surprised]
+埋め込み表と出力層に行を足すだけで、真ん中はそのままでいいのだ！
+\end{zunda}
+
+\Fig*[\linewidth]{chap3_SLM/images/speech_token_vocabulary_expansion}{音声トークンによる語彙の拡張}
+
+\begin{tsumugi}[smile]
+ピンポン、正解。ツール呼び出し用の特殊トークンを追加するときにもよく使われる、ごく普通の手法だよ。
+\end{tsumugi}
+
+\begin{metan}[gentle]
+そして基盤モデルにとっては、入ってくるベクトルが文字由来か音声由来かは関係ないわ。「系列の続きを予測する」という課題は同じだもの。新しく足した行さえ学習できれば、同じ胴体で音声も扱えるという寸法よ。
+\end{metan}
+
+% ---------------------------------------------------------------------
+\section{1 frame = 1 token の場合：Llasa と MioTTS}
+% ---------------------------------------------------------------------
+\begin{metan}[look-at-camera]
+この発想を一番素直に形にしたのが、2025年に発表された『Llasa』よ。言語モデルの『Llama』に音声トークンを6万5千個ほど追加して、音声データで学習を続けたモデルなの。1フレームを1つのトークンで表すコーデックを使っているから、文字トークンの後ろに、音声トークンをそのまま追加して扱えるわ。
+\end{metan}
+
+\begin{zunda}[zeno]
+胴体のトランスフォーマーはそのままで、言語モデルに音声トークンを追加するだけで学習できちゃうなんて、実にエレガントのだ。
+\end{zunda}
+
+\begin{metan}
+ただし、足した行はゼロから学習するから、約25万時間分の音声データを使っていたそうよ。
+\end{metan}
+
+\begin{tsumugi}[surprised]
+構造はあっさりしてるのに、データ量はガッツリなんだね！
+\end{tsumugi}
+
+\begin{metan}
+なお、音声トークンを言語モデルに予測させる発想自体は以前からあったわ。Llasaの意義は、「１フレーム＝１トークン」まで削ぎ落としても十分な品質が出ると示したところよ。
+\end{metan}
+
+\begin{tsumugi}[hopeful]
+日本語だとどうなの？
+\end{tsumugi}
+
+\begin{metan}[smile]
+日本語では、2026年に公開された『MioTTS』があるわよ。Aratako氏がほぼ同じレシピで作ったモデルで、コーデックには先ほど紹介した『MioCodec』を使っているわ。ベースの言語モデルはいくつかバリエーションがあるけれど、どれも『単一のトークン列を素の言語モデルで予測する』というやり方よ。文字のトークンを入力すると、音声のトークンが出力されるの。
+\end{metan}
+
+\begin{metan}[look-at-camera]
+例えば、実際にこのようなプロンプトが使われるのよ。
+\end{metan}
+
+\begin{codeblock}[language={}]
+<|im_start|>user
+だが断る<|im_end|>
+<|im_start|>assistant
+\end{codeblock}
+
+\begin{tsumugi}[hopeful]
+生成したい内容をそのまま入れたって感じね。出力は？
+\end{tsumugi}
+
+\begin{metan}
+モデルの出力はこんな風に出るわ。
+\end{metan}
+
+\begin{codeblock}[language={}]
+<|im_start|>user
+だが断る<|im_end|>
+<|im_start|>assistant
+<|s_12799|><|s_11619|>...<|s_9149|><|im_end|>  # 35個の音声トークン
+\end{codeblock}
+
+\begin{tsumugi}[smile]
+普通の言語モデルの出力と同じ形だね！ その『S』がついてるトークンが、追加した音声トークンなんだよね？
+\end{tsumugi}
+
+\begin{zunda}[thinking]
+でも、これだけじゃ「誰の声で話す」かを指定できないのだ。例えば、つくよみちゃんの声にしたいときはどうするのだ？
+\end{zunda}
+
+\begin{metan}[hopeful]
+あらあら、さっそく前の話を忘れてしまったの？ MioCodecが『何を話すか』と『誰が話すか』を分離しているから、生成した音声トークンに、つくよみちゃんの声の特徴ベクトルを適用すれば、ちゃんとつくよみちゃんと似ている声になるのよ。
+\end{metan}
+
+% \begin{metan}[hopeful]
+% つくよみちゃんの音声を参考音声にすると、こうなるわよ。
+% \end{metan}
+
+\AudioSample{assets/chap3_SLM/audio/output_kotowaru.wav}{MioTTS（参考音声：つくよみちゃん）}
+
+\begin{metan}[scheming]
+参考音声を指定せずに生成すると、同じトークンでも声はまったく別人にもなれるよ。
+\end{metan}
+
+\AudioSample{assets/chap3_SLM/audio/RAWoutput.wav}{MioTTS（参考音声なし）}
+
+\begin{metan}
+少し長いセリフだと、こんな感じになるわ。
+\end{metan}
+
+\AudioSample{assets/chap3_SLM/audio/Diooutput.wav}{MioTTS（長めのセリフ）}
+
+\begin{zunda}[troubled]
+使えなくもないけど、少しノイズっぽいし、つくよみちゃんにもあまり似てないのだ。……やっぱり、言語モデルを音声生成に回すのは無理があるのだ。
+\end{zunda}
+
+\begin{tsumugi}[thinking2]
+早合点じゃない？ 音が出るまでには「言語モデル」と「コーデック」の二段があるんだから、どっちがノイズの原因か切り分けないと。
+\end{tsumugi}
+
+\begin{metan}[thinking]
+コーデックの性能も確かに重要だね。このシステムの音質の上限、つまり言語モデルを通さず、本物の音声を MioCodec でトークンにして、そのまま音声に戻したサンプルを作ったよ。
+\end{metan}
+
+\begin{AudioGrid}[2]
+  \AudioItem{audio/MioTTS/VOICEACTRESS100_001.wav}{元の音声}
+  \AudioItem{audio/MioTTS/reconstructed.wav}{MioCodecで復元}
+\end{AudioGrid}
+
+\begin{tsumugi}[grin]
+ほら！ 同じようなノイズが乗ってるし、やっぱり1フレームをたった1つのトークンに変換するのが悪いんじゃない？
+\end{tsumugi}
+
+\begin{zunda}[hopeful]
+ボトルネックはコーデックの方だったのだ。1フレームを1トークンで表すと、「どう聞こえるか」の細部まで載せきれないのだ。もっと綺麗にする方法はあるのだ？
+\end{zunda}
+
+% ---------------------------------------------------------------------
+\section{1フレームのN個のトークンをどう扱うか}
+% ---------------------------------------------------------------------
+\begin{metan}[smile]
+そうね、原因がわかったなら話は早いわ。1フレームあたりの情報量を増やすために、1フレームを複数のトークンで表すコーデックを使えばいいのよ。
+\end{metan}
+
+\begin{tsumugi}[excited]
+ああっ、それがRVQの伏線だったんだ！
+\end{tsumugi}
+
+% \Fig{chap3_SLM/images/rvq_tokens_per_frame}{}
+
+\begin{zunda}[thinking]
+待て待て、確かRVQは、前の段で量子化しきれなかった残差を次の段が量子化する仕組みのだ。段数を増えるほど量子化の精度が高くなるのだ。
+\end{zunda}
+
+\begin{metan}
+しかも最近のコーデックは、1段目に『何を話すか』という意味的な情報を、残りの段に声の質感などの音響的な情報、つまり『誰が話すか』を持たせるように学習しているのよ。
+\end{metan}
+
+\begin{tsumugi}[thinking3]
+でも、RVQだと1フレームにつきN個のトークンが同時に出てくるよね。LLM は基本、1列のトークンしか扱えないじゃん？ その形のズレはどうやって解決するの？
+\end{tsumugi}
+\Fig*[\linewidth]{chap3_SLM/images/rvq_token_sequence_flattening}{RVQでは1フレームがN個のトークンになる}
+
+\begin{zunda}[thinking]
+形のずれとはどういうことなのだ？
+\end{zunda}
+
+\begin{tsumugi}
+ほら、言語モデルの入力って、左から右へ1個ずつ順番に並ぶ『横書き』のイメージじゃん？ なのにRVQは、同じタイミングにN個が縦に重なる『縦書き』みたいな形をしてるでしょ。横書きの列の中に、急に縦書きを混ぜるのはありえないんだよね！
+\end{tsumugi}
+
+\begin{zunda}[hopeful]
+言われてみればそうなのだ！ 1フレームに複数のトークンを対応させるせいで、横の『時間方向』だけじゃなく、縦の『RVQの段数』が増えちゃうから、1列に並ばなくなるのだ。それじゃ、いっそ縦の列を90度回転させて、1列に並べちゃうのはどうなのだ？
+\end{zunda}
+
+
+
+\begin{metan}[troubled]
+原理的には不可能ではないわ。ただ、それだと系列の長さがN倍になってしまうのよ。例えば、10段階のRVQを使う場合、モデルの入力と出力が10倍に膨れ上がってしまうわ。
+\end{metan}
+
+\begin{tsumugi}[troubled]
+それはマズいね。10倍のKVキャッシュを保存しなきゃいけないし、推論も重くなっちゃうよ。1フレームの音声を出すために、重いモデルを10回も回すのは非効率じゃん！
+\end{tsumugi}
+
+% ---------------------------------------------------------------------
+\section{「何を」は大きなモデル、「だれ」は小さなモデル}
+% ---------------------------------------------------------------------
+\begin{metan}[thinking]
+話をいったん整理するわね。コーデックの精度を上げるためにRVQを使うと、複数段になったトークンをそのままではモデルに入力できないの。しかも、もし無理やり1列に並べようとすると、今度は段数の分だけ推論の負担が重くなってしまうのよ。だから、複数段のトークンをうまく扱いながら、推論の負担を抑えられる仕組みが必要なのよ。
+\end{metan}
+
+\begin{zunda}[dizzy]
+厄介なのだ。問題を解決しようとしても、また別の問題に引っかかっちゃうのだ。この複数段のトークンをギュッと圧縮して、1つのトークンにしたいのだ！
+\end{zunda}
+
+\begin{tsumugi}[excited]
+それだ！ 足して1つにしちゃえばいいんだよ！
+\end{tsumugi}
+
+\begin{zunda}[surprised]
+どういうことなのだ？ トークンはただのIDだから、足し算しても何の意味もないのだ！
+\end{zunda}
+
+\Fig*[\linewidth]{chap3_SLM/images/codebook_embedding_sum}{コードブックごとの埋め込みを足して1本にする}
+
+\begin{tsumugi}[posing]
+足すのはトークンIDじゃなくて、埋め込みベクトルだよ。潜在空間の次元数はすでに決まっているから、ベクトル同士なら足し算できるはずでしょ？ 段ごとに専用の埋め込み表を用意して、そこから取り出したベクトルを全部足せば、文字トークンのベクトルと同じサイズになるから、そのまま1列にまとめられるんだよ！
+\end{tsumugi}
+
+\begin{zunda}[thinking]
+RVQのデコードも、各段のベクトルを足し算していたのだ。それと同じことなのだ？
+\end{zunda}
+
+\begin{metan}
+形は同じでも、意味は別物よ。コーデックの足し算は、残差を足し戻すほど精度が高くなることが定義から保証されているわ。一方で、モデル側の足し算は、N個の情報を1本に押し込むための操作にすぎないの。だから、元のN個を取り出せる保証なんてどこにもないわ。けれど、2048次元は空間として十分に広いから、互いに区別がつく表現を学習できて、経験的にうまくいくのよ。
+\end{metan}
+
+\begin{zunda}[thinking]
+具体的にどうやって元の複数段に分離するつもりなのだ？
+\end{zunda}
+
+\Fig*[\linewidth]{chap3_SLM/images/two_stage_speech_token_prediction}{基盤モデルと補助モデルによる二段構えの音声トークン予測}
+
+\begin{metan}[gentle]
+そこは分離用の補助モデルを使うのよ。補助モデルは経験上、小さくても十分なの。まず大きいモデルが、次のフレームに向けた最終層の潜在ベクトルを予測するわ。入力には複数段の情報を足し合わせて入れているから、そのベクトルには、次のフレームの全段分の情報がまとめて記録されているはずなのよ。そして、普通の出力層で1段目のトークンを書き出して、同じ潜在ベクトルをもとに、小さな補助モデルが残りの段を書き出すわ。
+\end{metan}
+
+\begin{zunda}[smug]
+いろんな情報が混ざった潜在ベクトルから、まずは1段目を出力するのだ。あとは軽い補助モデルを使って、残りの段を書き出すだけなのだ。RVQは段が後ろになるほど細かい違いしか扱わないから、モデルが小さくてもへっちゃらなのだ！
+\end{zunda}
+
+\begin{tsumugi}[smile]
+全体の流れをまとめると、こうなるよね！
+\end{tsumugi}
+
+\begin{matome}{二段構えによる音声トークン生成}
+\begin{enumerate}
+  \item \textbf{入力をそろえる：} 文字は通常の埋め込みを使い、音声は1フレームN個のトークンを各段の埋め込み表で引いて1本に足し合わせる。どちらも2048次元のベクトル1本なので、「1フレーム＝系列の1ステップ」として扱える
+  \item \textbf{バックボーンを回す：} 大きなモデルを1ステップだけ動かし、出力ベクトルを得る
+  \item \textbf{第1段を予測する：} 出力から、出力層で第1段のトークン（「何を」）を予測する
+  \item \textbf{残りの段を補完する：} 出力ベクトルと第1段のトークンを小さな補助モデルに渡し、残りのN−1個（「だれ」）を予測する
+  \item \textbf{次のステップへ：} N個そろったら、また足し合わせて次のステップの入力にする
+\end{enumerate}
+\end{matome}
+
+\begin{zunda}[happy]
+足してまとめて処理して、最後にまたばらすのだ！ 大きなモデルは1フレームにつき1回しか回らないから、1列に並べるよりずっと速いのだ。
+\end{zunda}
+
+% ---------------------------------------------------------------------
+\section{実例：Fish Audio S2 Pro}
+% ---------------------------------------------------------------------
+\begin{metan}[look-at-camera]
+この方式の代表例がとして、Fish AudioのS2 Proの構造を簡単に説明するね。
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+  \item コーデック：RVQ、10段のコードブック、毎秒約21フレーム
+  \item 大きなモデル（約4B パラメータ）：時間方向に1フレームずつ進み、一段目、つまり「何を話す」を書き出す
+  \item 小さな補助モデル（約0.4B パラメータ）：各フレームで残りの9段、つまり「誰か話す」を予測する
+\end{itemize}
+\end{metan}
+
+\begin{tsumugi}[smile]
+一列に並べたら毎秒約210回だった大きなモデルの実行が、21回で済むわけだ。
+\end{tsumugi}
+
+\begin{metan}[look-at-camera]
+実際のプロンプトはこうなるわよ。
+\end{metan}
+
+\begin{codeblock}[language={}]
+<|im_start|>system
+convert the provided text to speech reference to the following:
+
+Text:
+<|speaker:0|>また、東寺のように、五大明王と呼ばれる、主要な明王の中央に配されることも多い。
+
+Speech:
+{参考音声のトークン：10段 × 149フレーム}<|im_end|>
+<|im_start|>user
+<|speaker:0|>吾輩は猫である。名前はまだない。<|im_end|>
+<|im_start|>assistant
+<|voice|>
+\end{codeblock}
+
+\begin{tsumugi}[thinking4]
+参考音声も、トークンにしてプロンプトに入れちゃうんだ。十段のトークンは、さっきの足し算で一つのベクトルにまとめて並べるわけね。
+\end{tsumugi}
+
+\begin{zunda}[surprised]
+MioTTS では、声色はコーデックが外から補っていたのだ。Fish は「この文章はこの声でこう読む」という見本を見せて、その続きとして「どう」まで言語モデル自身に予測させているのだ！
+\end{zunda}
+
+\begin{metan}[hopeful]
+その通りよ。仕組みは少し複雑になったけれど、『何を喋るか』だけでなく『誰が喋るか』まで、言語モデルの強い予測能力でまとめてカバーできちゃうのよ。さっき MioTTS で作ったのと同じセリフを聞き比べてみましょ。
+\end{metan}
+
+\AudioSample{assets/chap3_SLM/audio/Dio_fish.wav}{Fish Audio S2 Pro（同じセリフ）}
+
+\begin{zunda}[excited]
+おお、ノイズも減って、声のニュアンスまでちゃんと出ているのだ！
+\end{zunda}
+
+% ---------------------------------------------------------------------
+\section{まとめ}
+% ---------------------------------------------------------------------
+\begin{zunda}[announcing]
+まとめるのだ。1フレーム1トークンなら、語彙を足すだけの Llasa 型。1フレーム複数トークンなら、埋め込みの足し算と補助モデルを組み合わせた二段構え型なのだ！
+\end{zunda}
+
+\begin{matome}{第3章のまとめ}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{語彙拡張の基本：} 言語モデルで語彙とつながっているのは、入口（埋め込み表）と出口（出力層）だけ。それぞれの行を足せば、胴体はそのままで音声トークンも扱える。
+  \item \textbf{1フレーム1トークン型：} シングルコードブックのコーデックなら、語彙拡張だけで音声を生成できる（Llasa、MioTTS）。ただしコーデックが音質のボトルネックになる可能性がある。
+  \item \textbf{1フレーム複数トークン型：} RVQ を使う場合は、埋め込みの足し算で入力をまとめ、大きなモデルが1段目を、小さな補助モデルが残りの段を予測する二段構えにする（Qwen3-TTS、Fish Audio S2）。
+\end{itemize}
+\end{matome}
+
+\begin{References}[参考文献]
+  \item Llasa: \url{https://arxiv.org/pdf/2502.04128}
+  \item Llasa の日本語ファインチューニング解説（Aratako 氏）: \url{https://zenn.dev/aratako_lm/articles/7e0b0b6e51baa6}
+  \item MioTTS: \url{https://huggingface.co/Aratako/MioTTS-2.6B}
+  \item Qwen3-TTS Technical Report: \url{https://arxiv.org/pdf/2601.15621}
+  \item Fish Audio S2 Technical Report: \url{https://arxiv.org/abs/2603.08823}
+\end{References}

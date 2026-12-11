@@ -1,0 +1,68 @@
+% =====================================================================
+%  図版
+%
+%  パスはすべて \AssetDir（= ../chaps/assets）からの相対パス・拡張子なしで指定。
+%  <パス>.pdf / .png / .jpg を順に探し、見つからなければ点線の「差し替え枠」を表示。
+%  ※ SVG / GIF の印刷用データは tex/assets/ 以下の同じ相対パスに置き、優先して読みます。
+%     GIFの採用フレーム（0始まり）: LLM=106、zoom=71、SLM=135。
+%     vqvae1.png は画素を保持したまま300dpiを設定（TeXの寸法上限対策）。
+%
+%  \Fig[<幅>]{<パス>}{<キャプション>}                         1枚
+%  \FigPair{<パス1>}{<キャプション1>}{<パス2>}{<キャプション2>}   2枚並べる
+%  \SmartImg[<幅>]{<パス>}                                    画像だけ
+% =====================================================================
+
+\newcommand\ImgPlaceholder[2]{%
+  \begin{tcolorbox}[enhanced,width=#1,height=34mm,valign=center,halign=flush center,
+      colback=black!3,frame hidden,boxrule=0pt,arc=0pt,
+      borderline={0.6pt}{0pt}{black!45,dashed}]
+    {\gtfamily\small\color{black!60}図版差し替え枠}\par
+    \parbox{0.92\linewidth}{\centering\scriptsize\color{black!55}%
+      \nolinkurl{#2}\,(.pdf / .png / .jpg)}
+  \end{tcolorbox}}
+
+\NewDocumentCommand\SmartImg{O{\linewidth} m}{%
+  \IfFileExists{assets/#2.pdf}{\includegraphics[width=#1,height=\FigMaxHeight,keepaspectratio]{assets/#2.pdf}}{%
+  \IfFileExists{assets/#2.png}{\includegraphics[width=#1,height=\FigMaxHeight,keepaspectratio]{assets/#2.png}}{%
+  \IfFileExists{\AssetDir/#2.pdf}{\includegraphics[width=#1,height=\FigMaxHeight,keepaspectratio]{\AssetDir/#2.pdf}}{%
+  \IfFileExists{\AssetDir/#2.png}{\includegraphics[width=#1,height=\FigMaxHeight,keepaspectratio]{\AssetDir/#2.png}}{%
+  \IfFileExists{\AssetDir/#2.jpg}{\includegraphics[width=#1,height=\FigMaxHeight,keepaspectratio]{\AssetDir/#2.jpg}}{%
+  \ImgPlaceholder{#1}{#2}}}}}}}
+
+% 図は「フロート」：入りきらないときは次のページ上部などへ自動で移動し、
+% 本文がその分だけ前に詰まる（ページ下の空白を防ぐ）。
+% その場に固定したいときは \Fig* を使う。
+\newcommand\FigWidth{0.72\linewidth}   % \Fig の既定の幅
+\newcommand\FigMaxHeight{0.36\textheight} % 図の高さの上限
+
+\renewcommand\topfraction{0.85}
+\renewcommand\bottomfraction{0.6}
+\renewcommand\textfraction{0.1}
+\renewcommand\floatpagefraction{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength\textfloatsep{8pt plus 2pt minus 2pt}
+\setlength\floatsep{8pt plus 2pt minus 2pt}
+\setlength\intextsep{6pt plus 2pt minus 2pt}
+
+\makeatletter
+\NewDocumentCommand\Fig{s O{\FigWidth} m m}{%
+  \IfBooleanTF{#1}
+    {\par\addvspace{4pt}\begin{center}
+       \SmartImg[#2]{#3}\par\vspace{2pt}\captionof{figure}{#4}
+     \end{center}\par\addvspace{2pt}}
+    {\begin{figure}[tbp]\centering
+       \SmartImg[#2]{#3}\par\vspace{2pt}\caption{#4}
+     \end{figure}}}
+
+\NewDocumentCommand\FigPair{m m m m}{%
+  \begin{figure}[tbp]
+    \begin{minipage}[t]{0.48\linewidth}\centering
+      \SmartImg{#1}\par\vspace{2pt}\caption{#2}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\linewidth}\centering
+      \SmartImg{#3}\par\vspace{2pt}\caption{#4}
+    \end{minipage}
+  \end{figure}}
+\makeatother

@@ -1,0 +1,671 @@
+% =====================================================================
+%  第2章　ニューラル音声コーデック
+%  原稿: chaps/chap2_tokenizer.md
+% =====================================================================
+\chapter{ニューラル音声コーデック}
+
+% ---------------------------------------------------------------------
+\section{「スマホから聞こえる相手の声は、実は本人の声ではない」}
+% ---------------------------------------------------------------------
+
+\begin{metan}[scheming]
+突然だけど、「\textbf{スマホから聞こえる相手の声は、本人の声そのものではない}」って知ってたかしら？
+\end{metan}
+
+\begin{zunda}[surprised]
+どういうことなのだ？ しゃべってるのは本人なのだ。
+\end{zunda}
+
+\Fig*[0.75\linewidth]{chap2_tokenizer/images/電話}{糸電話と音声符号化技術を利用した電話。}
+
+\begin{tsumugi}[thinking]
+電話線にそのまま声を乗せるのは無理じゃん。いったん電気信号に変換すると誤差が出ちゃうってこと。
+\end{tsumugi}
+
+\begin{metan}[look-at-camera]
+その通りよ。声はよりコンパクトな符号に変換されてから送られ、受け取った側でその符号から「合成音声」を作って流しているの。
+つまり電話越しに聞こえるのは、あくまで「符号から作り直した声」であって、厳密には「本人によく似た別の声」なのよ。
+\end{metan}
+
+\begin{zunda}[thinking]
+確かに、電話の声って音質が悪いのだ。符号化したときに、情報が削られてるからとは知らなかったのだ。でも、「本人じゃない！」って思ったことはないのだ。
+\end{zunda}
+
+\begin{metan}[gentle]
+そこが面白いところなのよ。多少音質が落ちても、私たちは本人の声として受け入れてしまうわ。
+音楽ならなおさらで、MP3とFLACを聞き分けられる人なんざ、ほとんどいないわよ。
+\end{metan}
+
+\begin{zunda}[unimpressed]
+人間の感覚って、意外と雑魚なのだ。
+\end{zunda}
+
+\begin{metan}
+そうなのよ。だからこそ多くのコーデックのような、「人間の感覚では気づきにくい情報を削って、データを小さくする」技術が成り立つんだよ。
+\end{metan}
+
+% ---------------------------------------------------------------------
+\section{ニューラルコーデック (Neural Codec)}
+% ---------------------------------------------------------------------
+
+\begin{zunda}[thinking]
+そもそもコーデックってなんなのだ？
+\end{zunda}
+
+\Fig*[0.9\linewidth]{chap2_tokenizer/images/Codec}{コーデック：符号化と復号}
+
+\begin{tsumugi}[gentle]
+コーデックというのは、データを符号に変換したり、逆にその符号を元のデータに戻したりするための仕組みだよ。
+例えばさっき出てきた「MP3」とか「FLAC」は音楽の有名なコーデックだし、画像だと「JPEG」なんかも有名だね～。
+\end{tsumugi}
+
+\begin{metan}[announcing]
+ニューラルコーデックは、深層学習を使ったコーデックのことよ。音声データにおいて、従来の手法とは圧縮性能が桁違いなの。実際に聞き比べてみると実感できるわ。まずはつくよみちゃんの原音から。
+\end{metan}
+
+\AudioSample{assets/chap2_tokenizer/audio/reference_48k.wav}{原音（つくよみちゃん）}
+
+\begin{metan}
+次に、ネット通話などでよく使われる「Opus」とニューラルコーデックの「Mimi」を同じデータ量まで落として、聞き比べてみようかしら。まず「Opus」からよ
+\end{metan}
+
+\AudioSample{assets/chap2_tokenizer/audio/opus_2.2k.wav}{Opus（約2.2\,kbps）}
+
+\begin{zunda}[shocked]
+うわ、ガビガビで何を言ってるのか分からないのだ！
+\end{zunda}
+
+\begin{metan}[scheming]
+では、同じくらいのビットレートで「Mimi」を使うと……
+\end{metan}
+
+% TODO: Mimiで圧縮・復元した音声のパスを入れる
+
+\AudioSample{assets/chap2_tokenizer/audio/qwen3_48k.wav}{Neural Codec（同程度のビットレート）}
+
+\begin{zunda}[surprised]
+ほとんど元の声と変わらないのだ！ いったいどうやってるのだ？
+\end{zunda}
+
+\begin{metan}[gentle]
+実はね、「VQ-VAE」という手法を使って……
+\end{metan}
+
+\begin{tsumugi}[excited]
+はいはいはい！ それって、画像生成でもよく使われる手法だよね！
+\end{tsumugi}
+
+% ---------------------------------------------------------------------
+\section{VQ-VAE}
+% ---------------------------------------------------------------------
+
+
+% \Fig*[\linewidth]{chap2_tokenizer/images/vqvae0}{VQ-VAE, ベクトル量子化 変分オートエンコーダ－}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=\textwidth]{../chaps/assets/chap2_tokenizer/images/vqvae0.jpg}
+  \caption{VQ-VAE, ベクトル量子化 変分オートエンコーダー}
+\end{figure*}
+
+\begin{tsumugi}[thinking3]
+VQ-VAEは、ざっくりVAEのパーツとVQのパーツに分けられるんだよ。まずVAEのほうは、ペアになった2つのモデルでできてるんだ。1つ目のエンコーダーがデータを短いベクトルに変えて、2つ目のデコーダーがベクトルから元のデータに戻すの。これだけでもコーデックと結構似てるよね！
+\end{tsumugi}
+
+\begin{zunda}[hopeful]
+データを短いベクトルに変えて、そして戻せるのはすごいのだ。
+\end{zunda}
+
+\begin{tsumugi}[grin]
+しかも面白いことに、そのベクトルをちょっとずらすと、微妙に違う別のデータが出てくるんだよ。例えば入力が画像だったら、ここのベクトルをいじるだけで、新しい画像が作れちゃうってわけ！
+\end{tsumugi}
+
+\begin{zunda}[thinking]
+データを自動でベクトルに変換する、まさにオートエンコーダーなのだ！ それで、その『量子化』っていうのは何なのだ？
+\end{zunda}
+
+\begin{tsumugi}[grin]
+「量子化」っていうのは、データをぎゅっと圧縮するために、ベクトルを離散的な「番号」に変えちゃうこと！ さっき、ベクトルをずらしても似たデータになるって言ったじゃん？ どうせ僅差だったら、細かいズレはマジでいらないし、近くに集まるやつらを「代表の1個」にまとめちゃえばよくない？ そうすればパターンが激減できるってワケ！ これがVQね！ちなみに、その代表たちはコードというんだよ。
+\end{tsumugi}
+
+\begin{metan}[gentle]
+説明だけだと分かりにくいので、画像の例でみてみよう。
+\end{metan}
+
+\Fig*[0.9\linewidth]{chap2_tokenizer/images/vq_process}{MNISTの手書き数字をVQ-VAEでトークンにする}
+
+\begin{tsumugi}[smile]
+MNISTの手書き数字で実際にやってみるね！まず、$28 \times 28$ の画像を $4 \times 4$ の小さなパーツに切り分けるよ。縦7個×横7個で、全部で49個になるね。次に、エンコーダーが各パーツを1本の短いベクトルに変換してもらうね。最後に、そのベクトルを「番号が付けられた代表」のうちいちばん似ているものに置き換えて、その『番号』だけを残すって感じ！
+
+そうすると、$28 \times 28 = 784$ ピクセルの画像が、たった49個の整数で表せちゃうってわけ。番号が画像のパーツを表しているってわけて、何も書かれていない背景のパーツは、全部同じ「22番」になってるでしょ？
+\end{tsumugi}
+
+\begin{zunda}[smile]
+エンコーダーが $4 \times 4$ の画像を4次元のベクトルにいったん圧縮して、一番近い代表の番号を探すのだ。その番号で画像を代用するのだね。
+\end{zunda}
+
+\begin{metan}[look-at-camera]
+その代表点たちが、いわば「辞書」の役割を果たしてくれるよ。専門用語では\kw{コードブック}と呼ぶのよ。
+VQVAEの仕組みを整理すると、こうなるわよ。
+\end{metan}
+
+\begin{matome}{VQ-VAEの仕組み}
+\begin{enumerate}
+  \item エンコーダーが、データを「潜在空間」と呼ばれるベクトルの空間に写す。
+  \item 潜在空間の中に代表点をいくつか用意して、各ベクトルをいちばん近い代表点に置き換える。その代表点たち全体がコードブックと呼ばれる。
+  \item デコーダーが、代表点から元のデータを復元する。
+\end{enumerate}
+\end{matome}
+
+\begin{metan}
+このとき潜在空間は「どの代表点にいちばん近いか」で区切られるので、ボロノイ図のような形になるよ。
+\end{metan}
+
+\Fig*[0.7\linewidth]{chap2_tokenizer/images/ボロノイ}{代表点による潜在空間の分割（ボロノイ図）}
+
+\begin{zunda}[troubled]
+代表点選びがめちゃくちゃ重要なのだ！ もしそこでしくじったら、元のデータにうまく戻せなくなっちゃうのだ。
+\end{zunda}
+
+\begin{metan}[gentle]
+代表点は人力で選ぶ必要なんてないのよ。現代の深層学習モデルは、すべてデータから自動的に学習されないと困るわ。実際に学習を回すとこんな感じになるわよ。
+\end{metan}
+
+\VideoSample{assets/chap2_tokenizer/learningVqvae.mp4}{VQ-VAEの学習の様子}
+
+\begin{zunda}[thinking]
+これって、エンコーダーとデコーダーがベクトルたちを良い感じに散らばらせてくれて、コードブックの方がそれらを満遍なくカバーするなのだ！でも、具体的にはどうやって学習するのだ？
+\end{zunda}
+
+\begin{metan}[gentle]
+ここからは、実際にPyTorchのコードを見ながら仕組みを確かめてみようか。コードが難しいと感じる方は、考え方だけ拾って読み飛ばしても構わないわよ。
+\end{metan}
+
+% ---------------------------------------------------------------------
+\section{Encoder \& Decoder}
+% ---------------------------------------------------------------------
+
+\begin{tsumugi}[look-at-camera]
+ここからも、分かりやすい画像の例で説明するね！ まずはエンコーダーとデコーダーから見ていこう。基本はこんな感じの構造になるよ！
+\end{tsumugi}
+
+\Fig*[0.9\linewidth]{chap2_tokenizer/images/encoderAndDecoder}{エンコーダーとデコーダーの構造}
+
+% \begin{zunda}[relaxed]
+% おおっ、由緒正しい、畳み込みニューラルネットワークの構造なのだ。
+% \end{zunda}
+
+\begin{metan}
+ええ、最新鋭のモデルでも、この部分の構造は昔からあるようなものを流用しているケースがまだ多いのよ
+\end{metan}
+
+\begin{tsumugi}[look-at-camera]
+実際にpythonにするとこんな感じだよ！
+\end{tsumugi}
+
+\begin{codeblock}
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+DIM = 4  # 潜在ベクトルの次元数
+
+class VQVAE(nn.Module):
+    def __init__(self, latent_dim: int = DIM):
+        super().__init__()
+        # kernel = stride = 2 → 畳み込みの窓が重ならない
+        # 2 層で縦横 1/4 になる（28 → 7）。潜在ベクトル 1 つ => 4×4 ピクセルのパッチ 1 つ
+        self.enc = nn.Sequential(
+            nn.Conv2d(in_channels=1, out_channels=32, kernel_size=2, stride=2),
+            nn.GELU(),
+            nn.Conv2d(in_channels=32, out_channels=latent_dim, kernel_size=2, stride=2),
+        )
+
+        # エンコーダと対称な構成（7 → 28 に戻す）
+        self.dec = nn.Sequential(
+            nn.ConvTranspose2d(in_channels=latent_dim, out_channels=32, kernel_size=2, stride=2),
+            nn.GELU(),
+            nn.ConvTranspose2d(in_channels=32, out_channels=1, kernel_size=2, stride=2),
+            nn.Sigmoid(),
+        )
+\end{codeblock}
+
+\begin{zunda}[relaxed]
+昔からのPyTorchの書き方なのだ。懐かしすぎて涙が出ちゃうのだ。
+\end{zunda}
+
+% ---------------------------------------------------------------------
+\section{Vector Quantize}
+% ---------------------------------------------------------------------
+\vspace{-12pt}
+\begin{tsumugi}[thinking2]
+そして、ここからが肝心のVQの部分。エンコーダーが出した潜在ベクトルは、そのままデコーダーに渡すんじゃなくて、いったんコードブックの中で一番近いコードに置き換えてから渡すんだよ！
+\end{tsumugi}
+
+\begin{metan}[look-at-camera]
+まずは、コードブックの定義から始めるわ。潜在空間にいくつの代表点を用意するか、つまり「辞書のサイズ」を決めるのよ。
+\end{metan}
+
+\begin{tsumugi}[thinking2]
+そして、一番距離が近いコードをコードブックから引っ張り出す部分を素直に実装すると
+\end{tsumugi}
+
+\begin{codeblock}
+class VectorQuantizer(nn.Module):
+    def __init__(self, codebook_size: int, latent_dim: int):
+        super().__init__()
+        self.embedding = nn.Embedding(codebook_size, latent_dim)
+        nn.init.uniform_(self.embedding.weight, -1 / codebook_size, 1 / codebook_size)
+
+    def quantize(self, x):
+        # 全コードとのユークリッド距離を計算し、最も近いコードを選ぶ
+        idx = torch.cdist(x, self.embedding.weight).argmin(-1)
+        z = self.embedding.weight[idx]
+        # Straight-Through 方式：順伝播では z を使い、逆伝播では勾配を x にそのまま流す
+        z_q = x + (z - x).detach() # <- ここに変なものが入っている by ずんだもん
+        return z_q, idx
+
+    def forward(self, x):
+        return self.quantize(x)
+\end{codeblock}
+
+% \begin{tsumugi}[gentle]
+% 結構シンプルなコードだね。
+% \end{tsumugi}
+
+\begin{metan}
+ええ。適当な乱数を入れて可視化すると、こんな感じになるの。
+\end{metan}
+
+% \begin{codeblock}
+% vq = VectorQuantizer(codebook_size=8, latent_dim=2)
+% rand = torch.rand((1, 2))
+% \end{codeblock}
+
+% \Fig*[0.6\linewidth]{chap2_tokenizer/images/vq_voronoi}{8個のコードによる量子化}
+\vspace{-12pt}
+\par\addvspace{4pt}\noindent
+\begin{minipage}[c]{0.4\linewidth}
+\begin{codeblock}
+vq = VectorQuantizer(
+  codebook_size = 8, 
+  latent_dim    = 2
+)
+rand = torch.rand((1, 2))
+\end{codeblock}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.5\linewidth}
+  \Fig*[\linewidth]{chap2_tokenizer/images/vq_voronoi}{8個のコードによる量子化\label{fig:vq_voronoi}}
+\end{minipage}
+\par\addvspace{4pt}
+
+\begin{zunda}[thinking]
+あの変な式はなんなのだ？ \code{.detach()} って書いてあるのだ。
+\end{zunda}
+
+\begin{tsumugi}[troubled]
+あれはね、一番小さい値を探す操作、つまり\uwave{argminは微分できない}のよ。これなしじゃ、勾配がここで途切れちゃうんだよ！
+\end{tsumugi}
+
+\begin{metan}[thinking]
+深層学習では、モデル全体で連鎖律によって勾配を計算してパラメータを更新する必要があるのよ。もし途中で勾配が途切れてしまうと、エンコーダー側が学習できなくなってしまうわ。
+\end{metan}
+
+\FigPair{chap2_tokenizer/images/non-ste_page-0001}{通り抜けない(detachなしだとこうなる)}
+        {chap2_tokenizer/images/ste_page-0001}{通り抜ける(Straight Through方式)}
+
+        \begin{tsumugi}[grin]
+だから、この「最小値を探す」操作を無視して、勾配をそのまま通り抜けさせるやり方がストレートスルー(\kw{Straight-Through})方式だよ。\code{detach}はその部分を勾配計算から外すって意味なんだ。これを使うと、順伝播の数値はコードブックから選んだzqのままなのに、逆伝播のときだけ勾配が\code{z_q}から\code{z}へショートカットしてつながるんだよ！
+\end{tsumugi}
+
+
+
+% ---------------------------------------------------------------------
+\section{コードブックの学習方法}
+% ---------------------------------------------------------------------
+
+\begin{tsumugi}[thinking]
+これでエンコーダーとデコーダーは学習できるようになったね。でもさ、まだ1つ抜けているもんがあるんだよ。
+\end{tsumugi}
+
+\begin{zunda}[thinking]
+……コードブックの学習なのだ？
+\end{zunda}
+
+\begin{tsumugi}[smile]
+正解。 ストレートスルー方式をよく見ると、ショートカットがあるから、勾配が1ミリもコードブックに流れないんだよ！
+\end{tsumugi}
+
+\begin{metan}[look-at-camera]
+そこで、コードブック専用の損失を用意するのよ。それが、次の2つの損失ね。
+\end{metan}
+
+\begin{codeblock}
+# 第1項: コードブックをエンコーダ出力に近づける（エンコーダ側は固定）
+# 第2項: エンコーダ出力をコードに近づける＝Commitment Loss（コードブック側は固定）
+codebook_loss = F.mse_loss(q, z.detach())
+commitment_loss = F.mse_loss(z, q.detach())
+vq_loss = codebook_loss + BETA * commitment_loss
+\end{codeblock}
+
+\begin{tsumugi}[gentle]
+\code{codebook_loss} は母点を点の集まりの中心へ動かして、\code{commitment_loss} は点を母点の近くに留めておく役割だよ。両側から歩み寄らせる感じだね。
+\end{tsumugi}
+
+\begin{zunda}[thinking]
+ここにも \code{.detach()} が入ってるのはなんでなのだ？ \code{F.mse_loss(q, z)}両方のMSEロスだけじゃダメなのだ？
+\end{zunda}
+
+\begin{tsumugi}[thinking3]
+\code{detach}で片方を定数として固定して2つの項に分けることで、コードブック側の更新とエンコーダー側の更新の強さを \code{BETA} で別々に調整できるようにしてるんだよ。
+\end{tsumugi}
+
+\begin{zunda}[happy]
+なるほど、片方ずつ引っ張る強さを変えるためなのだ！
+\end{zunda}
+
+% ---------------------------------------------------------------------
+\subsection*{完成版}
+% ---------------------------------------------------------------------
+\vspace{-12pt}
+\begin{tsumugi}[look-at-camera]
+それじゃあ、ここまでの部品を全部組み合わせて、VQ-VAEの完成版を見てみよう。圧縮して送るときに必要な代表点の番号（\code{idx}）も一緒に返すようにしてあるよ。
+\end{tsumugi}
+
+\begin{codeblock}
+# DIM   : 潜在ベクトルの次元数
+# CODES : コードブックのサイズ（コード数）
+# BETA  : Commitment Loss の重み
+DIM, CODES, BETA = 4, 64, 0.25
+
+class VectorQuantizer(nn.Module):
+    def __init__(self, codebook_size: int, latent_dim: int, beta: float = BETA):
+        super().__init__()
+        self.beta = beta
+        self.embedding = nn.Embedding(codebook_size, latent_dim)
+        nn.init.uniform_(self.embedding.weight, -1 / codebook_size, 1 / codebook_size)
+
+    def quantize(self, z):
+        # 全コードとのユークリッド距離を計算し、最も近いコードを選ぶ
+        idx = torch.cdist(z, self.embedding.weight).argmin(-1)
+        q = self.embedding.weight[idx]
+
+        # 第1項: コードブックをエンコーダ出力に近づける（エンコーダ側は固定）
+        # 第2項: エンコーダ出力をコードに近づける＝Commitment Loss（コードブック側は固定）
+        codebook_loss = F.mse_loss(q, z.detach())
+        commitment_loss = F.mse_loss(z, q.detach())
+        vq_loss = codebook_loss + self.beta * commitment_loss
+
+        # Straight-Through 推定：順伝播では q を使い、逆伝播では勾配を z にそのまま流す
+        z_q = z + (q - z).detach()
+        return z_q, idx, vq_loss
+
+    def forward(self, z):
+        return self.quantize(z)
+
+class VQVAE(nn.Module):
+    def __init__(self, latent_dim: int = DIM, codebook_size: int = CODES, beta: float = BETA):
+        super().__init__()
+        # kernel = stride = 2 → 畳み込みの窓が重ならない
+        # 2 層で縦横 1/4 になる（28 → 7）。潜在ベクトル 1 つ => 4×4 ピクセルのパッチ 1 つ
+        self.enc = nn.Sequential(
+            nn.Conv2d(in_channels=1, out_channels=32, kernel_size=2, stride=2),
+            nn.GELU(),
+            nn.Conv2d(in_channels=32, out_channels=latent_dim, kernel_size=2, stride=2),
+        )
+
+        # エンコーダと対称な構成（7 → 28 に戻す）
+        self.dec = nn.Sequential(
+            nn.ConvTranspose2d(in_channels=latent_dim, out_channels=32, kernel_size=2, stride=2),
+            nn.GELU(),
+            nn.ConvTranspose2d(in_channels=32, out_channels=1, kernel_size=2, stride=2),
+            nn.Sigmoid(),
+        )
+
+        self.latent_dim = latent_dim
+        self.quantizer = VectorQuantizer(codebook_size, latent_dim, beta)
+
+    def encode(self, x):
+        """
+        x: (B, 1, 28, 28) MNISTの場合
+        戻り値: z_q     (B*7*7, DIM) 量子化後の潜在ベクトル
+                idx     (B*7*7,)     各ベクトルに最も近いコード番号
+                vq_loss ()           VQ損失
+        """
+        z_raw = self.enc(x)  # (B, DIM, 7, 7)
+        # チャネル（＝潜在次元）を最後に移し、位置ごとのベクトルをすべて1行に並べる
+        z = z_raw.permute(0, 2, 3, 1).reshape(-1, self.latent_dim)
+        return self.quantizer(z)
+
+    def decode(self, z_q):
+        return self.dec(z_q)
+
+    def forward(self, x):
+        z_q, idx, vq_loss = self.encode(x)
+        # (B*7*7, DIM) → (B, DIM, 7, 7) に戻してデコーダへ
+        z_q = z_q.view(len(x), 7, 7, self.latent_dim).permute(0, 3, 1, 2)
+        return self.decode(z_q), vq_loss, idx
+\end{codeblock}
+
+\begin{tsumugi}[posing]
+完璧！
+\end{tsumugi}
+
+\begin{metan}
+ちなみに、音声でも仕組みは同じなのよ。畳み込み計算の計算が一次元になり、画像のパッチの代わりに『1秒あたり数十個のフレーム』が並ぶだけね。
+\end{metan}
+
+% ---------------------------------------------------------------------
+\section{MioCodecで実際に試してみよう}
+% ---------------------------------------------------------------------
+
+\Fig*[0.95\linewidth]{chap2_tokenizer/images/MioCodec}{MioCodecの構成}
+
+\vspace{-12pt}
+
+\begin{metan}[announcing]
+それでは、実際の音声用コーデック『MioCodec』を使って、簡単に実験してみるわ。音声を離散トークンに変換するモデルなのだけれど、話者の声質やアイデンティティを、トークンとは別のベクトルとして取り出す仕組みになっているのよ
+\end{metan}
+
+\begin{tsumugi}[thinking]
+『何を話すか』と『誰の声で話すか』を分けるってことだね。 発想は納得だけど、話者の特徴って、たった1本のベクトルで表現しきれるもんなの？
+\end{tsumugi}
+
+\begin{metan}[gentle]
+正直なところ、細かいニュアンスまでは表現しきれない部分もあるわ。けれど、実用上は十分な性能が出るのよ。実際に聞いてみないとわからないから、例えば先ほどのつくよみちゃんの音声を入力してみるわ
+\end{metan}
+
+\AudioSample{mio_original.wav}{元の音声（つくよみちゃん）}
+
+\begin{metan}
+すると、このようなトークン列に変換されるわ。
+\end{metan}
+
+\begin{codeblock}
+tensor([ 2041, 9600, 204, 11282, 1787, ...(全173個)..., 7550], device='cuda:0')
+\end{codeblock}
+
+\begin{metan}
+この音声は長さが6.91秒で、コーデックのフレームレートは25ヘルツ、つまり1秒あたり25トークンだから、合計173個のトークンになるのよ。このトークンと、つくよみちゃんの声の特徴ベクトルを合わせて再構築した音声がこちらね。
+\end{metan}
+
+\AudioSample{mio_reconstructed.wav}{MioCodecで再構築した音声}
+
+\begin{zunda}[excited]
+たった173個の数字から、ちゃんと元の声に戻ってるのだ！
+\end{zunda}
+
+\begin{metan}[scheming]
+そして面白いのはここからよ。このトークンが表しているのは主に「何を話しているか」という内容なの。つまり、トークンはそのままにして、別の話者の特徴ベクトルだけを入れ替えることもできるわ。例えば、こちらのひろゆきさんの参考音声から声の特徴ベクトルを取り出して入れ替えると……
+\end{metan}
+
+\begin{AudioGrid}
+  \AudioItem{hiroyuki.wav}{参考音声ひろゆき}
+  \AudioItem{tsukuyomi_hiroyuki.wav}{ひろゆきの声のつくよみちゃん}
+\end{AudioGrid}
+
+\begin{zunda}[excited]
+おおっ、ひろゆきがつくよみちゃんの真似をしているみたいなのだ！
+\end{zunda}
+
+\begin{metan}[smile]
+さらに、この仕組みは言語をまたいで使うこともできるのよ。例えば、ケネディ大統領の演説を、つくよみちゃんの声に変換することもでできるわ。
+\end{metan}
+
+\begin{AudioGrid}
+  \AudioItem{source.wav}{元の音声（ケネディ大統領）}
+  \AudioItem{tsukuyomi_kennedy.wav}{つくよみちゃん変換後}
+\end{AudioGrid}
+
+\begin{tsumugi}[surprised]
+やるじゃん、英語の演説までそのまま声だけ変わるんだ。トークンと声質がきれいに分離できてる証拠だね。
+\end{tsumugi}
+
+\begin{metan}[gentle]
+ちなみに、こういうボイスチェンジャーじみたものは、もし深層学習を使用している場合は、パラメータのサイズはそれほどでかくなくでもいい性能を出せるわよ。このMioCodecのパラメータ容量は523メガしか使ってないし、もしボイチェンだけやりたい場合、必要なモデル容量は40MBくらいだけになるわ。
+\end{metan}
+
+% ---------------------------------------------------------------------
+\section{Residual Vector Quantizer（残差ベクトル量子化）}
+% ---------------------------------------------------------------------
+
+\begin{metan}[look-at-camera]
+では最後にもう一つ、さらに高い精度で音を再現する仕組みとして、『残差ベクトル量子化』を紹介するわ。
+\end{metan}
+
+\begin{tsumugi}[thinking]
+さっきの声はきれいに聞こえたけど、やっぱまだまだ足りないな。特に周波数の高い部分が取り除かれたような感じがする。
+\end{tsumugi}
+
+\Fig{chap2_tokenizer/images/RVQIntro}{MioCodecで失われる情報}
+
+\begin{metan}[troubled]
+ええ、MioCodecのやり方は情報を極端に圧縮できる一方、取り除かれた情報も少なくないよ。また、周囲の環境音や繊細な音のディテールまではどうしても詰め込みきれない側面もあるの。それと、声質や録音環境は音声全体で固定長の1本のベクトルにまとめるため、途中で背景音や話者が変わるような変化も追いきれないわ。
+\end{metan}
+
+% 実験追加
+
+\begin{zunda}[thinking]
+なるほどなのだ！ 全体の特徴を1本のベクトルに抑えようだけだと、環境音みたいな細かい音がこぼれ落ちちゃうのだ。じゃあ、音声全体で1本にまとめるんじゃなくて、フレームごとに声質も環境音も丸ごと記録すればいいのだ？
+\end{zunda}
+
+\begin{metan}[smile]
+まさにその発想なのよ。話者の特徴を別のベクトルに切り出すのではなく、「何を話すか」も「声質や環境音」もすべて同じ潜在空間に詰め込んで、フレームごとにそのまま正確に記録してしまおう、というやり方が望ましいわ。
+\end{metan}
+
+\begin{tsumugi}[smile]
+なるほど！ 全部を一つの潜在空間に収めてしまえば、あとは『各フレームのベクトルをどれだけ精密に量子化できるか』っていう、ちょっと力技だけど純粋な精度の問題に置き換えられるんじゃん。
+\end{tsumugi}
+
+\begin{zunda}[smug]
+精度問題なら簡単そうなのだ！辞書をめちゃくちゃ増やせば、環境音も細かい声の違いもピッタリ表せるのだ！
+\end{zunda}
+
+\begin{metan}[thinking]
+気持ちはわかるわ。けれど、辞書のサイズを増やして、高次元の潜在空間をまんべんなく母点で塗りつぶすのは現実的ではないのよ。代わりに、『RVQ』が使われるわ。1回の量子化で完璧に当てようとするのではなく、まず1つ目のコードブックで大まかに量子化するの。そして、表しきれなかった誤差、つまり『残差』を、別のコードブックでもう一度量子化するわ。
+\end{metan}
+
+\begin{tsumugi}[gentle]
+数字でいうと、$3.14159$ を「$3$」「$0.1$」「$0.04$」……みたいに、大まかな値から順に直していく感じだね。これを何段も繰り返して、最後に全部足し合わせるれれば、精度も上がるね。
+\end{tsumugi}
+
+% \begin{center}
+% \begin{tabular}{crrr}
+%   \hline
+%   段 & 残差 & 量子化 & 合計 \\ \hline
+%   1 & 3.14159 & 3 & 3 \\
+%   2 & 0.14159 & 0.1 & 3.1 \\
+%   3 & 0.04159 & 0.04 & 3.14 \\ \hline
+% \end{tabular}
+% \end{center}
+
+\begin{metan}[smile]
+しかも、1024個のコードブックを8段重ねれば、代表点は8192個だけで $1024^8$ 通りを表せるわよ。
+\end{metan}
+
+\begin{zunda}[happy]
+小さい辞書を何冊も組み合わせるのだ！
+\end{zunda}
+
+\begin{metan}
+実装は、先ほどの \code{VectorQuantizer} を段の数だけ並べるだけのことよ。
+\end{metan}
+
+\begin{codeblock}
+class ResidualVectorQuantizer(nn.Module):
+    def __init__(self, num_quantizers:int, codebook_size:int, latent_dim:int, beta:float = BETA):
+        super().__init__()
+        self.layers = nn.ModuleList(
+            [VectorQuantizer(codebook_size, latent_dim, beta) for _ in range(num_quantizers)]
+        )
+    def quantize(self, x):
+        residual = x
+        z_q = torch.zeros_like(x)
+        indices = []
+        total_vq_loss = 0.0
+
+        for vq in self.layers:
+            q, idx, vq_loss = vq.quantize(residual)  # 各段で Straight-Through 込みの普通の VQ
+            z_q = z_q + q
+            residual = residual - q.detach()         # 表せなかった残りを次の段へ
+            indices.append(idx)
+            total_vq_loss = total_vq_loss + vq_loss
+        return z_q, torch.stack(indices, dim=-1), total_vq_loss
+\end{codeblock}
+
+\begin{tsumugi}[gentle]
+残りを次の段に渡してるだけだね。使う段数を変えれば、音質と通信量のバランスも調整できるよ。
+\end{tsumugi}
+
+\Fig[0.8\linewidth]{../image/chap2_tokenizer/1793688062347}{Mimiの構成（論文より）}
+
+\begin{metan}[gentle]
+実際にRVQを使ったコーデックの一つが『MIMI』で、論文の図がこちらよ。私たちが実装したものとよく似ているわよね。
+\end{metan}
+
+\begin{tsumugi}[look-at-camera]
+まさにそれな。畳み込みで特徴を取り出して、一回目のベクトル量子化で『何を話すか』を抜き出す。そして、残差ベクトル量子化で『どう話すか』をフレームごとに決めて、最後は全部合わせて符号にするんだよね。音を再現するときは、それを足し合わせて戻すイメージだね！
+\end{tsumugi}
+
+\begin{metan}[announcing]
+それでは、実際のニューラルコーデックで使うコードブックの数を変えながら、聞き比べてみるわ。
+\end{metan}
+
+\AudioSample{assets/chap2_tokenizer/audio/codebooks_ablation/original.wav}{元の録音}
+
+\begin{AudioGrid}
+  \AudioItem{assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k01.wav}{1個（cb0）}
+  \AudioItem{assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k05.wav}{5個}
+  \AudioItem{assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k09.wav}{9個}
+  \AudioItem{assets/chap2_tokenizer/audio/codebooks_ablation/original_codec_k16.wav}{16個（すべて）}
+\end{AudioGrid}
+
+\begin{zunda}[surprised]
+増やすほど元の声に近づくのだ！
+\end{zunda}
+
+% 実験の追加？
+
+% ---------------------------------------------------------------------
+\section{まとめ}
+% ---------------------------------------------------------------------
+
+\begin{metan}[smile]
+最後に、今回の内容を振り返りましょう。
+\end{metan}
+
+\begin{matome}{第2章のまとめ}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \kw{Codec}：データを符号に変換し、符号から復元する仕組み。人間の感覚では気づきにくい情報を捨てて、データ量を減らす。
+  \item \kw{VQ-VAE}：エンコーダーでデータを潜在ベクトルに変換し、コードブックのいちばん近い代表点に置き換え（量子化）、デコーダーで復元する。データは「代表点の番号」の列として送れる。
+  \item \kw{学習の工夫}：\code{argmin} は微分できないため、Straight-Throughで勾配を通す。コードブックは \code{Codebook Loss} と \code{Commitment Loss} で学習する。
+  \item \kw{RVQ（残差ベクトル量子化）}：残った誤差を別のコードブックで繰り返し量子化して、精度を上げる。使う段数で、音質と通信量のバランスを調整できる。
+\end{itemize}
+\end{matome}
+
+\begin{References}[参考文献]
+  \item \url{https://zenn.dev/aratako_lm/articles/1214925e96bd58}
+  \item \url{https://note.com/kikaben/n/nea10e7706656}
+  \item \url{https://prj-beatrice.com/}
+\end{References}
