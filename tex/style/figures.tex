@@ -50,10 +50,10 @@
 \NewDocumentCommand\Fig{s O{\FigWidth} m m}{%
   \IfBooleanTF{#1}
     {\par\addvspace{4pt}\begin{center}
-       \SmartImg[#2]{#3}\par\vspace{2pt}\captionof{figure}{#4}
+       \SmartImg[#2]{#3}\par\vspace{-6pt}\captionof{figure}{#4}
      \end{center}\par\addvspace{2pt}}
     {\begin{figure}[tbp]\centering
-       \SmartImg[#2]{#3}\par\vspace{2pt}\caption{#4}
+       \SmartImg[#2]{#3}\par\vspace{-6pt}\caption{#4}
      \end{figure}}}
 
 \NewDocumentCommand\FigPair{m m m m}{%

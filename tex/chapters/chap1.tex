@@ -57,6 +57,8 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 \FigPair{chap1_intro/images/next_token}{「東京は日本の…」の続きを予測}
         {chap1_intro/images/next_token2}{「仕事が…」の続きを予測}
 
+\vspace{-12pt}
+
 \begin{tsumugi}
 たとえば左の図みたいに「東京は日本の」という最初の文章を与えると、次に来そうな候補として「首都」や「中心」が出てくるんだよ。
 この中から一つを選んで後ろにくっつけて、また続きを予測するのをぐるぐる回せば、長い文書の出来上がりだよ。
@@ -82,17 +84,16 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 たとえば「吾輩は猫である。」をトークナイザーにかけると、こんな番号の列になるわ。
 \end{metan}
 
-\Fig*[0.9\linewidth]{chap1_intro/images/Tokenizer_吾輩は猫である}{「吾輩は猫である。」をトークナイザーにかけた結果}
-
+\Fig*[0.75\linewidth]{chap1_intro/images/Tokenizer_吾輩は猫である}{「吾輩は猫である。」をトークナイザーにかけた結果}
+\vspace{-6pt}
 \begin{zunda}[surprised]
 一文字なのに、トークンが二つ以上になっているところがあるのだ！
-見た目の文字数とは違うのだ。
 \end{zunda}
 
 \begin{tsumugi}[gentle]
 そうそう。あまり出てこない漢字なんかは、さらに細かく分けられちゃうこともあるんだ。
 「単語」と「トークン」は別物だけど、ざっくり「AIにとっての単語」って考えていいよ。
-人が読む文章を、機械が扱いやすい番号の列に変えるってわけ。
+その番号を次々予測すると、文章が長くなっていくよ
 \end{tsumugi}
 
 \begin{zunda}[unimpressed]
@@ -106,14 +107,18 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 モデルに入力するとき、それぞれの番号を「意味や特徴を表すベクトル」に変換するわ。これを\kw{埋め込み}と呼ぶのよ。
 \end{metan}
 
-\Fig*[0.98\linewidth]{chap1_intro/images/潜在空間}{トークンの意味や特徴を表す潜在空間}
-
-\begin{tsumugi}
-それらのベクトルは、意味が似ているトークン同士が近くに配置されるように作られ、
-モデルの内部ではその高次元ベクトル空間の中で文脈を計算しながら、次に来るトークンを予測してるよ。
-その空間のことを、潜在空間とも言うよ。
-ちなみに、その空間はモデルが学習していくうちに、自然とトークンの予測に都合がいい形に整えられていくんだよ。
-\end{tsumugi}
+\noindent
+\begin{minipage}[c]{0.44\linewidth}
+  \Fig*[0.98\linewidth]{chap1_intro/images/潜在空間}{潜在空間イメージ図}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.55\linewidth}
+  \begin{tsumugi}
+  それらのベクトルは、意味が似ているトークン同士が近くに配置されるように作られ、
+  モデルの内部ではその高次元ベクトル空間の中で文脈を計算しながら、次に来るトークンを予測してるよ。
+  その空間のことを、\kw{潜在空間}とも言うよ。
+  ちなみに、その空間はモデルが学習していくうちに、自然とトークンの予測に都合がいい形に整えられていくんだよ。
+  \end{tsumugi}
+\end{minipage}
 
 \begin{metan}[look-at-camera]
 その通りよ。細かい計算の中身までは今日は深入りしないけれど、
@@ -127,11 +132,11 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 
 \begin{matome}{LLMによる文章生成の流れ}
 \begin{enumerate}
-  \item トークナイザーを使って、プロンプトをトークンの列に変換する
+  \item \kw{トークナイザー}を使って、プロンプトをトークンの列に変換する
   \item トークンをベクトルに変え、LLMで次に来るトークンの確率を予測する
   \item 予測結果の中から一つを選び、列の後ろに追加する
   \item \uwave{終わりの合図が出るまで}、2と3を繰り返す
-  \item トークナイザーを使って、トークンの列を文字列に戻す
+  \item \kw{トークナイザー}を使って、トークンの列を文字列に戻す
 \end{enumerate}
 \end{matome}
 
@@ -186,17 +191,26 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 その通りよ。実際にWaveNetに文章を与えて生成した音声を聞いてみて。
 \end{metan}
 
-\Fig[0.7\linewidth]{chap1_intro/images/pythonTTSBook}{WaveNetによる音声合成（参考：『Pythonで学ぶ音声合成』）}
+
 
 \AudioSample{audio/waveNetJP.wav}{WaveNetで合成した音声}
 
-\begin{zunda}[relaxed]
-悪くはないのだ。
-\end{zunda}
+
+\noindent
+\begin{minipage}[c]{0.65\linewidth}
+  \Fig*[\linewidth]{chap1_intro/images/pythonTTSBook}{WaveNetによる音声合成(参考:『Pythonで学ぶ音声合成』)}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}
+  \begin{zunda}[relaxed]
+    悪くはないのだ。
+  \end{zunda}
+\end{minipage}
+
+
 
 \begin{metan}[troubled]
-音質は悪くないけれど、この2秒の音声を作るために2分以上かかったのよ。
-もっと効率よく生成するには、音声のサンプルを短いトークン列に圧縮してから扱う工夫が必要になるわ。
+音質は悪くないけれど、この\uwave{2秒の音声を作るために2分以上かかった}のよ。
+もっと効率よく生成するには、サンプルたちを短く圧縮してから扱う工夫が必要になるわ。
 \end{metan}
 
 % ---------------------------------------------------------------------
@@ -206,6 +220,9 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 \begin{tsumugi}[grin]
 そこで、音声用のトークナイザーの出番ってわけ？
 \end{tsumugi}
+
+% \vspace{-6pt}
+% \Bansho{ニューラルコーデック}[\chalk{Neural Codec}]
 
 \begin{metan}[smile]
 そう。今回紹介するのは、\kw{ニューラル音声コーデック}を使う方法よ。
@@ -217,12 +234,12 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 
 \begin{metan}[gentle]
 ざっくりいうと、あらかじめ音声の辞書を用意するわ。
-番号に置き換えるときに、音声をまず\uwave{機械的に区切って}、区間ごとに辞書と照合するの。いちばん似ているものを見つけたら、その番号をトークンとして使うのよ。
-さらに、番号から音を作り直す場合は、辞書からその番号に対応する音の断片を取り出して、つなぎ合わせればいいわ。
+まず音声を\textbf{機械的に区切って}、区間ごとに辞書と照合して、番号に置き換えるよ。いちばん似ているものを見つけたら、その番号をトークンとして使うのよ。
+さらに、番号から音を作り直す場合は、辞書からその番号に対応する音の断片を取り出し、つなぎ合わせればいいわ。
 \end{metan}
 
-\Fig[0.8\linewidth]{chap1_intro/images/辞書}{「音の辞書」で音声を番号に置き換えるイメージ}
-
+\Fig*[0.8\linewidth]{chap1_intro/images/辞書}{「音の辞書」で音声を番号に置き換えるイメージ}
+\vspace{-6pt}
 \begin{zunda}[smile]
 なるほど。あらかじめ「音声の辞書」みたいなものを用意しておいて、入力された声に一番似てるやつの番号をトークンにするってことなのだ。
 \end{zunda}
@@ -253,35 +270,35 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 
 \begin{zunda}[shocked]
 1秒あたり1万6千個が、数十個まで減るのだ！？ずいぶん短くなったのだ。
-\end{zunda}
-
-\begin{zunda}[thinking]
 でも、その番号だけでちゃんと元の声に戻せるのだ？
 \end{zunda}
 
-\begin{metan}[look-at-camera]
-つくよみちゃんの音声データで試してみたわ。
-\end{metan}
-
-\begin{AudioGrid}
-%  \AudioItem{<ファイル名>}{<ラベル>}
-  \AudioItem{audio/VOICEACTRESS100_001.wav}{元の音声（つくよみちゃん）}
-  \AudioItem{audio/reconstruct.wav}{トークンから復元した音声}
-\end{AudioGrid}
-
+\noindent
+\begin{minipage}[c]{0.63\linewidth}
+  \begin{metan}[look-at-camera]
+  つくよみちゃんの音声データで試してみたわ。
+  \end{metan}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}
+  \begin{AudioGrid}
+  %  \AudioItem{<ファイル名>}{<ラベル>}
+    \AudioItem{audio/VOICEACTRESS100_001.wav}{元の音声（つくよみちゃん）}
+    \AudioItem{audio/reconstruct.wav}{トークンから復元した音声}
+  \end{AudioGrid}
+\end{minipage}
 
 \begin{zunda}[surprised]
 少しだけ違和感はあるけど、ちゃんと同じ声で同じ言葉に聞こえるのだ！
 \end{zunda}
 
-\begin{metan}[gentle]
-テキストのトークナイザーとは中身がぜんぜん違うけど、「大量のデータからパターンを学習して番号に置き換える」という役割は同じなのよ。
-\end{metan}
+% \begin{metan}[gentle]
+% テキストのトークナイザーとは中身がぜんぜん違うけど、「大量のデータからパターンを学習して番号に置き換える」という役割は同じなのよ。
+% \end{metan}
 
 % ---------------------------------------------------------------------
 \section{音声トークンを生成して声を作る}
 % ---------------------------------------------------------------------
-
+\vspace{-6pt}
 \begin{zunda}[hopeful]
 これで音声をトークンにできたのだ。いよいよ声を作る番なのだ？
 \end{zunda}
@@ -294,20 +311,23 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 \end{metan}
 
 % \Fig{shared/images/SLM}{音声言語モデルが音声を生成する流れ}
-
+\vspace{-3pt}
 \begin{matome}{音声言語モデルによる音声生成の5ステップ}
 \begin{enumerate}
-  \item Neural Codecを使って、入力の音声（プロンプト）をトークンの列に変換する
+  \item \kw{ニューラルコーデック}を使って、入力の音声をトークンの列に変換する
   \item 言語モデルで、次に来る音声トークンを予測する
   \item 予測結果の中から一つを選び、列の後ろに追加する
   \item \uwave{終わりの合図が出るまで、2と3を繰り返す}
-  \item Neural Codecを使って、トークンの列を音声に戻す
+  \item \kw{ニューラルコーデック}を使って、トークンの列を音声に戻す
 \end{enumerate}
 \end{matome}
+\vspace{-3pt}
 
 \begin{zunda}[surprised]
-トークナイザーがNeural Codecに入れ替わっただけなのだ！
+\kw{トークナイザー}が\kw{ニューラルコーデック}に入れ替わっただけなのだ！
 \end{zunda}
+
+\Fig*[\linewidth]{shared/images/SLM_v2}{SLMが音声を生成する流れ}
 
 \begin{tsumugi}[hopeful]
 じゃあ、プロンプトに読み上げたい文章も一緒に入れて、その文章に合う音声トークンを生成させれば……。
@@ -369,7 +389,7 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 \end{tsumugi}
 
 \begin{metan}[smile]
-いい質問ね。そこも音声を扱う面白さの一つよ。
+いい質問ね。そこも音声を扱う面白さよ。
 次は、実際の例を見ながら紹介するわ。
 \end{metan}
 
@@ -383,25 +403,31 @@ LLMが文章を作るとき、それまでの文章をもとに、次に来る�
 ここまでで気になることがあれば、遠慮なく声をかけてね。
 \end{metan}
 
-\begin{tsumugi}[excited]
-はーい！おやつ食べながら、さっきの話もちょっと聞かせてよ。
-\end{tsumugi}
+\noindent
+\begin{minipage}[c]{0.65\linewidth}
+  \begin{tsumugi}[excited]
+    はーい！おやつ食べながら、さっきの話もうちょっと聞かせてよ。
+  \end{tsumugi}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}
+  \begin{zunda}[happy]
+    賛成なのだ！
+  \end{zunda}
+\end{minipage}
 
-\begin{zunda}[happy]
-賛成なのだ！
-\end{zunda}
 
-\Kyukei
 
+
+% \Kyukei
+\small
 \begin{References}
-  \item OpenAI, ``Tokenizer.'' \url{https://platform.openai.com/tokenizer}
-  \item KDDI, 「『スマホの声は、本人の声ではない』説は本当？　人の声が届く仕組みを解説」, Spark Journal, 2016.\\
-        \url{https://spark-journal.kddi.com/tsunagu/ts1458/}
-  \item A.~van den Oord et al., ``WaveNet: A Generative Model for Raw Audio,'' arXiv:1609.03499, 2016.\\
-        \url{https://arxiv.org/abs/1609.03499}
-  \item 山本龍一・高道慎之介『Pythonで学ぶ音声合成』インプレス, 2021.（ttslearn）\\
-        \url{https://r9y9.github.io/ttslearn/latest/index.html}
-  \item フリー素材キャラクター「つくよみちゃん」公式サイト. \url{https://tyc.rei-yumesaki.net/}
+  \item Radford, Alec, et al. ``Language models are unsupervised multitask learners.'' OpenAI blog
+  \item KDDI,``『スマホの声は、本人の声ではない』説は本当？ 人の声が届く仕組みを解説'', Spark Journal, 2016.
+  \item A.~van den Oord et al., ``WaveNet: A Generative Model for Raw Audio,'' arXiv:1609.03499, 2016. 
+  \item 山本龍一・高道慎之介, 『Pythonで学ぶ音声合成』, インプレス, 2021.（ttslearn） 
+  \item フリー素材キャラクター「つくよみちゃん」公式サイト.
+  \item Z.~Ye et al., ``Llasa: Scaling Train-Time and Inference-Time Compute for Llama-Based Speech Synthesis,'' arXiv:2502.04128, 2025. 
+  \item A.~Défossez et al., ``High Fidelity Neural Audio Compression,'' arXiv:2210.13438, 2022. 
+  \item C.~Wang et al., ``Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers,'' arXiv:2301.02111, 2023.
+  \item J.~Kim et al., ``Conditional variational autoencoder with adversarial learning for end-to-end text-to-speech.'' ICML, 2021.
 \end{References}
-% TODO: つくよみちゃんコーパスの利用規約に沿ったクレジット表記を追加
-% TODO: ずんだもん・四国めたん・春日部つむぎ の各キャラクター利用ガイドラインに沿ったクレジット表記を追加
