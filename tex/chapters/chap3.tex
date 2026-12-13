@@ -24,19 +24,21 @@
 \section{自己回帰言語モデル}
 % ---------------------------------------------------------------------
 \begin{tsumugi}[posing]
-じゃあ、復習はあーしに任せて。例えばQwen3の1.7Bは、こんな感じの三段の構造だよ。
+じゃあ、復習はあーしに任せて。
 \end{tsumugi}
 
-\Fig*[\linewidth]{chap3_SLM/images/language_model_architecture}{言語モデルの三段構造：埋め込み表 → Transformer層 → 出力層}
+\Fig*[\linewidth]{chap3_SLM/images/language_model_architecture}{言語モデル(Qwen3 1.7B)の三段構造：埋め込み表 → Transformer層 → 出力層}
 
 \begin{tsumugi}
 まずは\kw{埋め込み}。トークンを潜在空間のベクトルに変えるよ。IDごとのベクトルはモデルを訓練したときに決まってるから、保存してある表からIDを使って取り出すだけ。この表を『埋め込み表』って呼ぶんだよ。
 \end{tsumugi}
-\begin{tsumugi}
+
+\begin{tsumugi}[grin]
   それからは\kw{Transformer層}。Transformerが見ているのは埋め込まれたベクトルだけ！ 中でしっかり計算して、同じ形のベクトル列として出力するんだよね。その出力に、次のトークンを予測するための情報が詰まってるんだ。
 \end{tsumugi}
-\begin{tsumugi}
-最後のベクトルを線形層に通すと、語彙にあるトークンそれぞれのスコアが出るよ。それを\kw{次のトークンの確率分布にする}。これを繰り返すことで、長い文章も生成できるってわけ。
+
+\begin{tsumugi}[posing]
+最後のベクトルを線形層に通すと、トークンそれぞれのスコアが出るよ。それを\kw{次のトークンの確率分布}にする。これを繰り返すことで、文章が長くなるってわけ。
 \end{tsumugi}
 
 \begin{zunda}[thinking]
@@ -52,7 +54,7 @@
 \end{zunda}
 
 \Fig*[\linewidth]{chap3_SLM/images/speech_token_vocabulary_expansion}{音声トークンによる語彙の拡張}
-
+\vspace{-12pt}
 \begin{tsumugi}[smile]
 ピンポン、正解。ツール呼び出し用の特殊トークンを追加するときにもよく使われる、ごく普通の手法だよ。
 \end{tsumugi}
@@ -64,6 +66,7 @@
 % ---------------------------------------------------------------------
 \section{1 frame = 1 token の場合：Llasa と MioTTS}
 % ---------------------------------------------------------------------
+\vspace{-12pt}
 \begin{metan}[look-at-camera]
 この発想を一番素直に形にしたのが、2025年に発表された『Llasa』よ。言語モデルの『Llama』に音声トークンを6万5千個ほど追加して、音声データで学習を続けたモデルなの。1フレームを1つのトークンで表すコーデックを使っているから、文字トークンの後ろに、音声トークンをそのまま追加して扱えるわ。
 \end{metan}
@@ -73,7 +76,7 @@
 \end{zunda}
 
 \begin{metan}
-ただし、足した行はゼロから学習するから、約25万時間分の音声データを使っていたそうよ。
+ただし、足した行の学習のために、約25万時間分の音声データを使っていたそうよ。
 \end{metan}
 
 \begin{tsumugi}[surprised]
@@ -89,22 +92,23 @@
 \end{tsumugi}
 
 \begin{metan}[smile]
-日本語では、2026年に公開された『MioTTS』があるわよ。Aratako氏がほぼ同じレシピで作ったモデルで、コーデックには先ほど紹介した『MioCodec』を使っているわ。ベースの言語モデルはいくつかバリエーションがあるけれど、どれも『単一のトークン列を素の言語モデルで予測する』というやり方よ。文字のトークンを入力すると、音声のトークンが出力されるの。
-\end{metan}
-
-\begin{metan}[look-at-camera]
+日本語では、2026年に公開された『MioTTS』があるわよ。Aratako氏がほぼ同じレシピで作ったモデルで、コーデックには先ほど紹介した『MioCodec』を使っているわ。文字のトークンを入力すると、音声のトークンが出力されるの。
 例えば、実際にこのようなプロンプトが使われるのよ。
 \end{metan}
 
-\begin{codeblock}[language={}]
-<|im_start|>user
-だが断る<|im_end|>
-<|im_start|>assistant
-\end{codeblock}
-
-\begin{tsumugi}[hopeful]
-読み上げてほしい文をそのまま入れたんだね。で、何が返ってくるの？
-\end{tsumugi}
+\noindent
+\begin{minipage}[c]{0.4\linewidth}
+	\begin{codeblock}[language={}]
+  <|im_start|>user
+  だが断る<|im_end|>
+  <|im_start|>assistant
+  \end{codeblock}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.59\linewidth}
+  \begin{tsumugi}[pouting]
+  読み上げてほしい文をそのまま入れたんだね。で、何が返ってくるの？
+  \end{tsumugi}
+\end{minipage}
 
 \begin{metan}
 モデルからは、こんな答えが返ってくるわ。
@@ -133,19 +137,18 @@
 % つくよみちゃんの音声を参考音声にすると、こうなるわよ。
 % \end{metan}
 
-\AudioSample{assets/chap3_SLM/audio/output_kotowaru.wav}{MioTTS（参考音声：つくよみちゃん）}
-
-\begin{metan}[scheming]
-参考音声を指定せずに生成すると、同じトークンでもまったく別人の声になることがあるわ。
-\end{metan}
-
-\AudioSample{assets/chap3_SLM/audio/RAWoutput.wav}{MioTTS（参考音声なし）}
+\begin{AudioGrid}
+  \AudioItem{assets/chap3_SLM/audio/output_kotowaru.wav}{MioTTS（参考音声：つくよみちゃん）}
+  \AudioItem{assets/chap3_SLM/audio/RAWoutput.wav}{MioTTS（参考音声なし）}
+\end{AudioGrid}
+\vspace{-12pt}
 
 \begin{metan}
 少し長いセリフだと、こんな感じになるわ。
 \end{metan}
 
 \AudioSample{assets/chap3_SLM/audio/Diooutput.wav}{MioTTS（長めのセリフ）}
+\vspace{-12pt}
 
 \begin{zunda}[troubled]
 使えなくもないけど、少しノイズっぽいし、つくよみちゃんにもあまり似てないのだ。……やっぱり、言語モデルで音声を作るのは無理がある気がするのだ。
@@ -163,6 +166,7 @@
   \AudioItem{audio/MioTTS/VOICEACTRESS100_001.wav}{元の音声}
   \AudioItem{audio/MioTTS/reconstructed.wav}{MioCodecで復元}
 \end{AudioGrid}
+\vspace{-12pt}
 
 \begin{tsumugi}[grin]
 ほら！ 同じようなノイズが乗ってるし、やっぱり1フレームをたった1つのトークンに変換するのが悪いんじゃない？
@@ -203,21 +207,19 @@
 \end{zunda}
 
 \begin{tsumugi}
-ほら、言語モデルの入力って、左から右へ1個ずつ順番に並ぶ『横書き』のイメージじゃん？ なのにRVQは、同じタイミングにN個が縦に重なる『縦書き』みたいな形をしてるでしょ。横書きの列の中に、急に縦書きを混ぜるのはありえないんだよね！
+ほら、言語モデルの入力って、左から右へ1個ずつ順番に並ぶ『\kw{横書き}』のイメージじゃん？ なのにRVQは、同じタイミングにN個が縦に重なる『\kw{縦書き}』みたいな形をしてるでしょ。横書きの列の中に、縦書きを混ぜるのはありえないんだよね！
 \end{tsumugi}
 
 \begin{zunda}[hopeful]
-言われてみればそうなのだ！ 1フレームに複数のトークンを対応させるせいで、横の『時間方向』だけじゃなく、縦の『RVQの段数』が増えちゃうから、1列に並ばなくなるのだ。それじゃ、いっそ縦の列を90度回転させて、1列に並べちゃうのはどうなのだ？
+確かになのだ！ 1フレームに複数のトークンを対応させるせいで、横の『\kw{時間方向}』だけじゃなく、縦の『\kw{RVQの段数}』が増えちゃうから、1列に並ばなくなるのだ。それじゃ、いっそ縦の列を90度回転させて、1列に並べちゃうのはどうなのだ？
 \end{zunda}
-
-
 
 \begin{metan}[troubled]
 原理的には不可能ではないわ。ただ、それだと系列の長さがN倍になってしまうのよ。例えば、10段階のRVQを使う場合、モデルの入力と出力が10倍に膨れ上がってしまうわ。
 \end{metan}
 
-\begin{tsumugi}[troubled]
-それはマズいね。10倍のKVキャッシュを保存しなきゃいけないし、推論も重くなっちゃうよ。1フレームの音声を出すために、重いモデルを10回も回すのは非効率じゃん！
+\begin{tsumugi}[grossed-out]
+それはマズいね。10倍のKVキャッシュを保存しなきゃいけないし、推論も重くなっちゃうよ。重いモデル頼りのは非効率じゃん！
 \end{tsumugi}
 
 % ---------------------------------------------------------------------
@@ -246,7 +248,7 @@
 \end{tsumugi}
 
 \begin{zunda}[thinking]
-RVQのデコードも、各段のベクトルを足し算していたのだ。それと同じことなのだ？
+RVQのデコードも、各段のベクトルを足し算していたのだ。それと同じなのだ？
 \end{zunda}
 
 \begin{metan}
@@ -290,12 +292,15 @@ RVQのデコードも、各段のベクトルを足し算していたのだ。�
 % ---------------------------------------------------------------------
 \begin{metan}[look-at-camera]
 この方式の代表例が Fish Audio の S2 Pro よ。構造をざっと見てみましょう。
-\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+\end{metan}
+
+\begin{matome}{Fish Audio S2 Pro}
+\begin{enumerate}
   \item コーデック：RVQ、10段のコードブック、毎秒約21フレーム
   \item 大きなモデル（約4B パラメータ）：時間方向に1フレームずつ進み、一段目、つまり「何を話すか」を書き出す
   \item 小さな補助モデル（約0.4B パラメータ）：各フレームで残りの9段、つまり「誰が話すか」を予測する
-\end{itemize}
-\end{metan}
+\end{enumerate}
+\end{matome}
 
 \begin{tsumugi}[smile]
 1列に並べたら大きいモデルを毎秒約210回も回すところが、21回で済むんだね。
