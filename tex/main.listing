@@ -1,12 +1,19 @@
-<|im_start|>system
-convert the provided text to speech reference to the following:
+class ResidualVectorQuantizer(nn.Module):
+    def __init__(self, num_quantizers:int, codebook_size:int, latent_dim:int, beta:float = BETA):
+        super().__init__()
+        self.layers = nn.ModuleList(
+            [VectorQuantizer(codebook_size, latent_dim, beta) for _ in range(num_quantizers)]
+        )
+    def quantize(self, x):
+        residual = x
+        z_q = torch.zeros_like(x)
+        indices = []
+        total_vq_loss = 0.0
 
-Text:
-<|speaker:0|>また、東寺のように、五大明王と呼ばれる、主要な明王の中央に配されることも多い。
-
-Speech:
-{参考音声のトークン：10段 × 149フレーム}<|im_end|>
-<|im_start|>user
-<|speaker:0|>吾輩は猫である。名前はまだない。<|im_end|>
-<|im_start|>assistant
-<|voice|>
+        for vq in self.layers:
+            q, idx, vq_loss = vq.quantize(residual)  # 各段で Straight-Through 込みの普通の VQ
+            z_q = z_q + q
+            residual = residual - q.detach()         # 表せなかった残りを次の段へ
+            indices.append(idx)
+            total_vq_loss = total_vq_loss + vq_loss
+        return z_q, torch.stack(indices, dim=-1), total_vq_loss

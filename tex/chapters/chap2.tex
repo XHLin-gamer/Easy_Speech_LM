@@ -9,22 +9,30 @@
 % ---------------------------------------------------------------------
 
 \begin{metan}[scheming]
-突然だけど、「\textbf{スマホから聞こえる相手の声は、本人の声そのものではない}」って知ってたかしら？
+「\kw{スマホから聞こえる相手の声は、本人の声そのものではない}」って知ってたかしら？
 \end{metan}
 
-\begin{zunda}[surprised]
-どういうことなのだ？ しゃべってるのは本人なのだ。
-\end{zunda}
+
+% \noindent
+\begin{minipage}[c]{0.27\linewidth}
+	\vspace{0pt}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.72\linewidth}
+    \begin{zunda}[surprised]
+      どういうことなのだ？ 喋ってるのは本人なのだ。
+    \end{zunda}
+\end{minipage}
 
 \Fig*[0.75\linewidth]{chap2_tokenizer/images/電話}{糸電話と音声符号化技術を利用した電話。}
+\vspace{-6pt}
 
 \begin{tsumugi}[thinking]
 電話線にそのまま声を乗せるのは無理じゃん。いったん電気信号に変換すると誤差が出ちゃうってこと。
 \end{tsumugi}
 
 \begin{metan}[look-at-camera]
-その通りよ。声はよりコンパクトな符号に変換されてから送られ、受け取った側でその符号から「合成音声」を作って流しているの。
-つまり電話越しに聞こえるのは、あくまで「符号から作り直した声」であって、厳密には「本人によく似た別の声」なのよ。
+その通りよ。声はよりコンパクトな符号に変換されてから送られ、受け取った側でその符号から「\kw{合成音声}」を作って流しているの。
+つまり電話越しに聞こえるのは、あくまで「\kw{本人によく似た別の声}」なのよ。
 \end{metan}
 
 \begin{zunda}[thinking]
@@ -41,7 +49,7 @@
 \end{zunda}
 
 \begin{metan}
-そうなのよ。だからこそ、「人間の感覚では気づきにくい情報を削って、データを小さくする」という、多くのコーデックの手法が成り立つのよ。
+そうなのよ。だからこそ、「人間の感覚では気づきにくい情報を削って、データを小さくする」という、多くの\kw{コーデック}が成り立つのよ。
 \end{metan}
 
 % ---------------------------------------------------------------------
@@ -49,13 +57,13 @@
 % ---------------------------------------------------------------------
 
 \begin{zunda}[thinking]
-そもそもコーデックってなんなのだ？
+そもそも\kw{コーデック}ってなんなのだ？
 \end{zunda}
 
 \Fig*[0.9\linewidth]{chap2_tokenizer/images/Codec}{コーデック：符号化と復号}
 
 \begin{tsumugi}[gentle]
-コーデックっていうのは、データを符号に変えたり、その符号をデータに戻したりする仕組みだよ。
+\kw{コーデック}っていうのは、データを符号に変えたり、その符号をデータに戻したりする仕組みだよ。
 例えばさっき出てきた「MP3」とか「FLAC」は音楽の有名なコーデックだし、画像だと「JPEG」なんかも有名だね。
 \end{tsumugi}
 
@@ -102,16 +110,18 @@
 
 % \Fig*[\linewidth]{chap2_tokenizer/images/vqvae0}{VQ-VAE, ベクトル量子化 変分オートエンコーダ－}
 
-\begin{figure*}
-  \centering
-  \includegraphics[width=\textwidth]{../chaps/assets/chap2_tokenizer/images/vqvae0.jpg}
-  \caption{VQ-VAE, ベクトル量子化 変分オートエンコーダー}
-\end{figure*}
+% \begin{figure*}
+%   \centering
+%   \includegraphics[width=\textwidth]{../chaps/assets/chap2_tokenizer/images/vqvae0.jpg}
+%   \caption{VQ-VAE, ベクトル量子化 変分オートエンコーダー}
+% \end{figure*}
 
 \begin{tsumugi}[thinking3]
 VQ-VAEは、ざっくりVAEのパーツとVQのパーツに分けられるんだよ。まずVAEのほうは、ペアになった2つのモデルでできてるんだ。1つ目のエンコーダーがデータを短いベクトルに変えて、2つ目のデコーダーがベクトルから元のデータに戻すの。これだけでもコーデックと結構似てるよね！
 \end{tsumugi}
 
+\Fig*[0.9\linewidth]{chap2_tokenizer/images/vae}{VAE:変分オートエンコーダー, Variational Auto-Encoder}
+\vspace{-12pt}
 \begin{zunda}[hopeful]
 データを短いベクトルに変えて、そして戻せるのはすごいのだ。
 \end{zunda}
@@ -123,21 +133,34 @@ VQ-VAEは、ざっくりVAEのパーツとVQのパーツに分けられるんだ
 \begin{zunda}[thinking]
 データを自動でベクトルに変換する、まさにオートエンコーダーなのだ！ それで、その『量子化』っていうのは何なのだ？
 \end{zunda}
-\Bansho{ベクトル量子化}[\chalk{Vector Quantization, VQ}]
+
 \begin{tsumugi}[grin]
-「ベクトル量子化」っていうのは、データをぎゅっと圧縮するために、ベクトルを離散的な「番号」に変えちゃうこと！ さっき、ベクトルをずらしても似たデータになるって言ったじゃん？ どうせ僅差だったら、細かいズレはマジでいらないし、近くに集まるやつらを「代表の1個」にまとめちゃえばよくない？ そうすれば、残すパターンをぐっと減らせるよね！ その代表のことを「コード」って呼ぶよ。
+「ベクトル量子化」っていうのは、データをぎゅっと圧縮するために、ベクトルを離散的な「番号」に変えちゃうこと！ 
 \end{tsumugi}
 
-\begin{metan}[gentle]
-説明だけだと分かりにくいわね。画像の例で見てみるわ。
-\end{metan}
+\noindent
+\begin{minipage}[c]{0.53\linewidth}
+	\Fig*[\linewidth]{chap2_tokenizer/images/vq}{VQ:ベクトル量子化, Vector Quantization}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\linewidth}
+\begin{tsumugi}[hopeful]
+さっき、ベクトルをずらしても似たデータになるって言ったじゃん？ どうせ僅差だったら、細かいズレはマジでいらないし、近くに集まるやつらを「代表の1個」にまとめちゃえばよくない？ そうすれば、残すパターンをぐっと減らせるよね！ その代表のことを「\kw{コード}」って呼ぶよ。
+\end{tsumugi}
+\end{minipage}
 
+\begin{tsumugi}[excited]
+そして、それらをくっつけば…
+\end{tsumugi}
+
+\Fig*[\linewidth]{chap2_tokenizer/images/vqvae2}{VQ-VAEイメージ図}
+
+\begin{metan}[dizzy]
+  説明だけだと分かりにくいわね。画像の例で見てみるわ
+\end{metan}
 \Fig*[0.9\linewidth]{chap2_tokenizer/images/vq_process}{MNISTの手書き数字をVQ-VAEでトークンにする}
 
 \begin{tsumugi}[smile]
-MNISTの手書き数字で実際にやってみるね！ まず、$28 \times 28$ の画像を $4 \times 4$ の小さなパーツに切り分けるよ。縦7個×横7個で、全部で49個になるね。次に、エンコーダーで各パーツを1本の短いベクトルに変えるよ。最後に、そのベクトルを「番号が付けられた代表」のうちいちばん似ているものに置き換えて、その『番号』だけを残すって感じ！
-
-そうすると、$28 \times 28 = 784$ ピクセルの画像が、たった49個の整数で表せちゃうってわけ。ほら、何も描かれてない背景のパーツは、全部同じ「22番」になってるでしょ？
+MNISTの手書き数字で実際にやってみるね！ まず、$28 \times 28$ の画像を $4 \times 4$ の小さなパーツに切り分けるよ。縦7個×横7個で、全部で49個になるね。次に、エンコーダーで各パーツを1本の短いベクトルに変えるよ。最後に、そのベクトルを「番号が付けられた代表」のうちいちばん似ているものに置き換えて、その『番号』だけを残すって感じ！ほら、何も描かれてない背景のパーツは、全部同じ「47番」になってるでしょ？そうすると、$28 \times 28 = 784$ ピクセルの画像が、たった49個の整数で表せちゃうってわけ。
 \end{tsumugi}
 
 \begin{zunda}[smile]
@@ -157,11 +180,15 @@ VQVAEの仕組みを整理すると、こうなるわよ。
 \end{enumerate}
 \end{matome}
 
-\begin{metan}
-このとき潜在空間は「どの代表点にいちばん近いか」で区切られるので、ボロノイ図のような形になるわ。
-\end{metan}
-
-\Fig*[0.7\linewidth]{chap2_tokenizer/images/ボロノイ}{代表点による潜在空間の分割（ボロノイ図）}
+\noindent
+\begin{minipage}[c]{0.49\linewidth}
+	\begin{metan}
+    このとき潜在空間は「どの代表点にいちばん近いか」で区切られるので、ボロノイ図のような形になるわ。
+  \end{metan}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.49\linewidth}
+  \Fig*[\linewidth]{chap2_tokenizer/images/ボロノイ}{代表点による潜在空間の分割（ボロノイ図）}
+\end{minipage}
 
 \begin{zunda}[troubled]
 代表点選びがめちゃくちゃ重要なのだ！ もしそこでしくじったら、元のデータにうまく戻せなくなっちゃうのだ。
@@ -230,7 +257,7 @@ class VQVAE(nn.Module):
         )
 \end{codeblock}
 
-\begin{zunda}[relaxed]
+\begin{zunda}[fuming]
 昔からのPyTorchの書き方なのだ。懐かしすぎて涙が出ちゃうのだ。
 \end{zunda}
 
@@ -309,18 +336,21 @@ rand = torch.rand((1, 2))
 \end{tsumugi}
 
 \begin{metan}[thinking]
-深層学習では、モデル全体で連鎖律によって勾配を計算してパラメータを更新する必要があるのよ。もし途中で勾配が途切れてしまうと、エンコーダー側が学習できなくなってしまうわ。
+深層学習では、モデル全体で連鎖律によって勾配を計算してパラメータを更新する必要があるのよ。もし途中で勾配が途切れてしまうと、学習できなくなってしまうわ。
 \end{metan}
 
-\FigPair{chap2_tokenizer/images/non-ste_page-0001}{通り抜けない(detachなしだとこうなる)}
-        {chap2_tokenizer/images/ste_page-0001}{通り抜ける(Straight Through方式)}
-
-        \begin{tsumugi}[grin]
-だから、この「最小値を探す」操作を無視して、勾配をそのまま通り抜けさせるやり方がストレートスルー(\kw{Straight-Through})方式だよ。\code{detach}はその部分を勾配計算から外すって意味なんだ。これを使うと、順伝播の数値はコードブックから選んだzqのままなのに、逆伝播のときだけ勾配が\code{z_q}から\code{z}へショートカットしてつながるんだよ！
-\end{tsumugi}
-
-
-
+\noindent
+\begin{minipage}[c]{0.45\linewidth}
+  \centering
+  \includegraphics[width=0.48\linewidth]{../chaps/assets/chap2_tokenizer/images/non-ste_page-0001}\hfill
+  \includegraphics[width=0.52\linewidth]{../chaps/assets/chap2_tokenizer/images/ste_page-0001}
+  \captionof{figure}{左：detachなし。右：Straight Through}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.55\linewidth}
+  \begin{tsumugi}[grin]
+    だから、この「最小値を探す」操作を無視して、勾配をそのまま通り抜けさせるやり方がストレートスルー(\kw{Straight-Through})方式だよ。\code{detach}はその部分を勾配計算から外すって意味なんだ。これを使うと、順伝播の数値はコードブックから選んだzqのままなのに、逆伝播のときだけ勾配が\code{z_q}から\code{z}へショートカットしてつながるんだよ！
+  \end{tsumugi}
+\end{minipage}
 % ---------------------------------------------------------------------
 \section{コードブックの学習方法}
 % ---------------------------------------------------------------------
@@ -538,7 +568,7 @@ tensor([ 2041, 9600, 204, 11282, 1787, ...(全173個)..., 7550], device='cuda:0'
 さっきの声はきれいに聞こえたけど、やっぱり物足りないな。特に、高い音が削られてる感じがするんだよね。
 \end{tsumugi}
 
-\Fig{chap2_tokenizer/images/RVQIntro}{MioCodecで失われる情報}
+\Fig*{chap2_tokenizer/images/RVQIntro}{MioCodecで失われる情報}
 
 \begin{metan}[troubled]
 ええ、MioCodecのやり方は情報を極端に圧縮できる一方、削られる情報も少なくないのよ。また、周囲の環境音や繊細な音の違いまではどうしても詰め込みきれないの。それと、声質や録音環境は音声全体で固定長の1本のベクトルにまとめるため、途中で背景音や話者が変わるような変化も追いきれないわ。
@@ -618,7 +648,7 @@ class ResidualVectorQuantizer(nn.Module):
 残りを次の段に渡してるだけだね。使う段数を変えれば、音質と通信量のバランスも調整できるよ。
 \end{tsumugi}
 
-\Fig[0.8\linewidth]{../image/chap2_tokenizer/1793688062347}{Mimiの構成（論文より）}
+\Fig[\linewidth]{chap2_tokenizer/images/MIMI}{Mimiの構成（論文より）}
 
 \begin{metan}[gentle]
 実際にRVQを使ったコーデックの一つが『MIMI』で、論文の図がこちらよ。わたくしたちが実装したものとよく似ているわよね。
@@ -663,9 +693,11 @@ class ResidualVectorQuantizer(nn.Module):
   \item \kw{RVQ（残差ベクトル量子化）}：残った誤差を別のコードブックで繰り返し量子化して、精度を上げる。使う段数で、音質と通信量のバランスを調整できる。
 \end{itemize}
 \end{matome}
-
+\small
 \begin{References}[参考文献]
   \item \url{https://zenn.dev/aratako_lm/articles/1214925e96bd58}
   \item \url{https://note.com/kikaben/n/nea10e7706656}
   \item \url{https://prj-beatrice.com/}
+  \item https://kyutai.org/codec-explainer/
+  \item C.~Sanyuan, et al. "Wavlm: Large-scale self-supervised pre-training for full stack speech processing." IEEE Journal of Selected Topics in Signal Processing 2022.
 \end{References}
