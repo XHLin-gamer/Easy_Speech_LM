@@ -7,7 +7,7 @@
 % ---------------------------------------------------------------------
 \section{「スマホから聞こえる相手の声は、実は本人の声ではない」}
 % ---------------------------------------------------------------------
-
+\vspace{-6pt}
 \begin{metan}[scheming]
 「\kw{スマホから聞こえる相手の声は、本人の声そのものではない}」って知ってたかしら？
 \end{metan}
@@ -52,6 +52,7 @@
 そうなのよ。だからこそ、「人間の感覚では気づきにくい情報を削って、データを小さくする」という、多くの\kw{コーデック}が成り立つのよ。
 \end{metan}
 
+\newpage
 % ---------------------------------------------------------------------
 \section{ニューラルコーデック (Neural Codec)}
 % ---------------------------------------------------------------------
@@ -106,7 +107,7 @@
 % ---------------------------------------------------------------------
 \section{VQ-VAE}
 % ---------------------------------------------------------------------
-
+\vspace{-12pt}
 
 % \Fig*[\linewidth]{chap2_tokenizer/images/vqvae0}{VQ-VAE, ベクトル量子化 変分オートエンコーダ－}
 
@@ -125,13 +126,14 @@ VQ-VAEは、ざっくりVAEのパーツとVQのパーツに分けられるんだ
 \begin{zunda}[hopeful]
 データを短いベクトルに変えて、そして戻せるのはすごいのだ。
 \end{zunda}
+\vspace{-6pt}
 
 \begin{tsumugi}[grin]
 しかも面白いことに、そのベクトルをちょっとずらすと、微妙に違う別のデータが出てくるんだよ。例えば入力が画像だったら、ここのベクトルをいじるだけで、新しい画像が作れちゃうってわけ！
 \end{tsumugi}
 
 \begin{zunda}[thinking]
-データを自動でベクトルに変換する、まさにオートエンコーダーなのだ！ それで、その『量子化』っていうのは何なのだ？
+それで、その『量子化』っていうのは何なのだ？
 \end{zunda}
 
 \begin{tsumugi}[grin]
@@ -152,7 +154,7 @@ VQ-VAEは、ざっくりVAEのパーツとVQのパーツに分けられるんだ
 そして、それらをくっつけば…
 \end{tsumugi}
 
-\Fig*[\linewidth]{chap2_tokenizer/images/vqvae2}{VQ-VAEイメージ図}
+\Fig*[0.8\linewidth]{chap2_tokenizer/images/vqvae2}{VQ-VAEイメージ図}
 
 \begin{metan}[dizzy]
   説明だけだと分かりにくいわね。画像の例で見てみるわ
@@ -211,7 +213,7 @@ VQVAEの仕組みを整理すると、こうなるわよ。
 % ---------------------------------------------------------------------
 \section{Encoder \& Decoder}
 % ---------------------------------------------------------------------
-
+\vspace{-12pt}
 \begin{tsumugi}[look-at-camera]
 ここからも、分かりやすい画像の例で説明するね！ まずはエンコーダーとデコーダーから見ていこう。基本はこんな感じの構造になるよ！
 \end{tsumugi}
@@ -229,11 +231,9 @@ VQVAEの仕組みを整理すると、こうなるわよ。
 \begin{tsumugi}[look-at-camera]
 Pythonで書くとこんな感じだよ！
 \end{tsumugi}
-
+\vspace{-12pt}
 \begin{codeblock}
-import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 DIM = 4  # 潜在ベクトルの次元数
 
@@ -247,7 +247,6 @@ class VQVAE(nn.Module):
             nn.GELU(),
             nn.Conv2d(in_channels=32, out_channels=latent_dim, kernel_size=2, stride=2),
         )
-
         # エンコーダと対称な構成（7 → 28 に戻す）
         self.dec = nn.Sequential(
             nn.ConvTranspose2d(in_channels=latent_dim, out_channels=32, kernel_size=2, stride=2),
@@ -269,14 +268,6 @@ class VQVAE(nn.Module):
 そして、ここからが肝心のVQの部分。エンコーダーが出した潜在ベクトルは、そのままデコーダーに渡すんじゃなくて、いったんコードブックの中で一番近いコードに置き換えてから渡すんだよ！
 \end{tsumugi}
 
-\begin{metan}[look-at-camera]
-まずは、コードブックの定義から始めるわ。潜在空間にいくつの代表点を用意するか、つまり「辞書のサイズ」を決めるのよ。
-\end{metan}
-
-\begin{tsumugi}[thinking2]
-で、コードブックからいちばん近いコードを引っ張ってくるところは、こう書けるよ。
-\end{tsumugi}
-
 \begin{codeblock}
 class VectorQuantizer(nn.Module):
     def __init__(self, codebook_size: int, latent_dim: int):
@@ -296,6 +287,14 @@ class VectorQuantizer(nn.Module):
         return self.quantize(x)
 \end{codeblock}
 
+\begin{metan}[look-at-camera]
+まずは、コードブックの定義から始めるわ。潜在空間にいくつの代表点を用意するか、つまり「辞書のサイズ」を決めるのよ。
+\end{metan}
+
+\begin{tsumugi}[thinking2]
+で、コードブックからいちばん近いコードを引っ張ってくるイメージだよ。
+\end{tsumugi}
+
 % \begin{tsumugi}[gentle]
 % 結構シンプルなコードだね。
 % \end{tsumugi}
@@ -312,7 +311,7 @@ class VectorQuantizer(nn.Module):
 % \Fig*[0.6\linewidth]{chap2_tokenizer/images/vq_voronoi}{8個のコードによる量子化}
 \vspace{-12pt}
 \par\addvspace{4pt}\noindent
-\begin{minipage}[c]{0.4\linewidth}
+\begin{minipage}[c]{0.5\linewidth}
 \begin{codeblock}
 vq = VectorQuantizer(
   codebook_size = 8, 
@@ -322,7 +321,7 @@ rand = torch.rand((1, 2))
 \end{codeblock}
 \end{minipage}%
 \hfill
-\begin{minipage}[c]{0.5\linewidth}
+\begin{minipage}[c]{0.45\linewidth}
   \Fig*[\linewidth]{chap2_tokenizer/images/vq_voronoi}{8個のコードによる量子化\label{fig:vq_voronoi}}
 \end{minipage}
 \par\addvspace{4pt}
@@ -348,13 +347,13 @@ rand = torch.rand((1, 2))
 \end{minipage}\hfill
 \begin{minipage}[c]{0.55\linewidth}
   \begin{tsumugi}[grin]
-    だから、この「最小値を探す」操作を無視して、勾配をそのまま通り抜けさせるやり方がストレートスルー(\kw{Straight-Through})方式だよ。\code{detach}はその部分を勾配計算から外すって意味なんだ。これを使うと、順伝播の数値はコードブックから選んだzqのままなのに、逆伝播のときだけ勾配が\code{z_q}から\code{z}へショートカットしてつながるんだよ！
+    だから、この「最小値を探す」操作を無視して、勾配をそのまま通り抜けさせるやり方がストレートスルー(\kw{Straight-Through})方式だよ。\code{detach}はその部分を勾配計算から外すって意味なんだ。これを使うと、順伝播の数値はコードブックから選んだzqのままなのに、逆伝播のときだけ勾配が\code{z_q}から\code{z}へショートカットしてつながるんだよ！ 
   \end{tsumugi}
 \end{minipage}
 % ---------------------------------------------------------------------
 \section{コードブックの学習方法}
 % ---------------------------------------------------------------------
-
+\vspace{-12pt}
 \begin{tsumugi}[thinking]
 これでエンコーダーとデコーダーは学習できるようになったね。でもさ、まだ一つ抜けてるものがあるんだよね。
 \end{tsumugi}
@@ -408,31 +407,6 @@ vq_loss = codebook_loss + BETA * commitment_loss
 # CODES : コードブックのサイズ（コード数）
 # BETA  : Commitment Loss の重み
 DIM, CODES, BETA = 4, 64, 0.25
-
-class VectorQuantizer(nn.Module):
-    def __init__(self, codebook_size: int, latent_dim: int, beta: float = BETA):
-        super().__init__()
-        self.beta = beta
-        self.embedding = nn.Embedding(codebook_size, latent_dim)
-        nn.init.uniform_(self.embedding.weight, -1 / codebook_size, 1 / codebook_size)
-
-    def quantize(self, z):
-        # 全コードとのユークリッド距離を計算し、最も近いコードを選ぶ
-        idx = torch.cdist(z, self.embedding.weight).argmin(-1)
-        q = self.embedding.weight[idx]
-
-        # 第1項: コードブックをエンコーダ出力に近づける（エンコーダ側は固定）
-        # 第2項: エンコーダ出力をコードに近づける＝Commitment Loss（コードブック側は固定）
-        codebook_loss = F.mse_loss(q, z.detach())
-        commitment_loss = F.mse_loss(z, q.detach())
-        vq_loss = codebook_loss + self.beta * commitment_loss
-
-        # Straight-Through 推定：順伝播では q を使い、逆伝播では勾配を z にそのまま流す
-        z_q = z + (q - z).detach()
-        return z_q, idx, vq_loss
-
-    def forward(self, z):
-        return self.quantize(z)
 
 class VQVAE(nn.Module):
     def __init__(self, latent_dim: int = DIM, codebook_size: int = CODES, beta: float = BETA):

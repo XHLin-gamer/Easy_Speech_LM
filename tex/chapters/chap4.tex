@@ -7,14 +7,21 @@
 \begin{warning}
 ここからは、中の人の感想や想像が多く含まれた内容になるので、興味のない方は読み飛ばしていただいても構わない。
 \end{warning}
+\noindent
 
+\begin{minipage}[c]{0.64\linewidth}
 \begin{metan}[announcing]
-「黄色い点字ブロックの内側までお下がりください」
-\end{metan}
-
-\begin{zunda}[shocked]
-いきなりなんなのだ！？
-\end{zunda}
+右が男子トイレです。
+左が女子トイレです。\\
+正面が『滝のおトイレ』です。
+\end{metan}	
+\end{minipage}
+\begin{minipage}[c]{0.36\linewidth}
+  \vspace{24pt}
+  \begin{zunda}[shocked]
+    急になんなのだ！？
+  \end{zunda}
+\end{minipage}
 
 \begin{metan}[embarrassed]
 合成音声の身近な例を考えていたら、ついこれが頭に浮かんだのよ。
@@ -86,7 +93,7 @@
 今までのやつは「聞く→考える→喋る」を順番にやってるから、どうしてもターン制になっちゃうんだよね。
 \end{tsumugi}
 
-\Bansho{同時双方向モデル}[\chalk{Full Duplex Model}]
+% \Bansho{同時双方向モデル}[\chalk{Full Duplex Model}]
 
 \begin{metan}[scheming]
 そこで面白いのが「同時双方向モデル」よ。よく知られているのは「Moshi」や「Shizuku-Duplex」ね。日本語なら、特に「J-Moshi」のデモが面白いわよ。ぜひ聞いてみて。
@@ -129,12 +136,13 @@
 \section{悪用禁止！}
 
 \begin{zunda}[excited]
-それなら、今の技術を組み合わせれば、夢の個人AIアシスタントが作れちゃうのだ！
+この技術を組み合わせれば、夢の個人AIアシスタントが作れちゃうのだ！
 \end{zunda}
 
 \begin{tsumugi}[thinking]
 ちょっと待って。それだけだとまだ難しいんだよね。これからSiriの性能がどんどん上がって、言葉でPCを操作できたり、合成音声が超高品質になったりはすると思う。でも突き詰めれば、今の技術がもたらせるものはそこまでなんだ。見た目が洗練されて、自然に動く2Dキャラが声を出して会話できるようになっても、一番肝心な「キャラクター作り」は今でもめちゃくちゃ難しいんだよ。
 \end{tsumugi}
+\vspace{6pt}
 
 \begin{zunda}[hopeful]
 えっ、でもAI VTuberの「ニューロ様」とか、すごく人間らしくて面白いのだ！
@@ -145,11 +153,11 @@
 \end{metan}
 
 \begin{tsumugi}[thinking4]
-ニューロ様は共演してる他のVTuberや視聴者との掛け合いの中で面白さが出てるように見えるもんね。純粋に自分自身のキャラだけで勝負するのは、今のAIにはまだ難しいかな。だから現実的に考えると、『RyzaChat』みたいに既存のキャラクターを活用した方がいいのかもね。
+ニューロ様は共演してる他のVTuberや視聴者との掛け合いの中で面白さが出てるように見えるもんね。純粋に自分自身のキャラだけで勝負するのは、今のAIにはまだ難しいかな。だから現実的に考えると、『\kw{RyzaChat}』みたいに既存のキャラクターを活用した方がいいのかもね。
 \end{tsumugi}
 
 \begin{zunda}[troubled]
-『RyzaChat』は公式のアプリだからまだしも、ボクらが勝手に既存キャラの声をコピーするのって、犯罪スレスレじゃないのだ？
+『\kw{RyzaChat}』は公式のアプリだからまだしも、ボクらが勝手に既存キャラの声をコピーするのって、犯罪スレスレじゃないのだ？
 \end{zunda}
 
 \begin{metan}[look-at-camera]
@@ -262,11 +270,14 @@
 
 \medskip
 
+% \small
 \begin{References}[参考文献]
-
-  \item Wang, C., Chen, S., Wu, Y., et al. (2023). \emph{Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers}. arXiv:2301.02111.（IEEE Transactions on Audio, Speech and Language Processing, Vol. 33, pp. 705–718, 2025）
-  \item Chen, S., Liu, S., Zhou, L., et al. (2024). \emph{VALL-E 2: Neural Codec Language Models are Human Parity Zero-Shot Text to Speech Synthesizers}. arXiv:2406.05370.
-  \item Kenmochi, H., \& Ohshita, H. (2007). \emph{VOCALOID - Commercial singing synthesizer based on sample concatenation}. Proceedings of Interspeech 2007, pp. 4009–4010.
-  \item 文化審議会著作権分科会法制度小委員会「AIと著作権に関する考え方について」（令和6年3月15日、文化庁）
-  \item つくよみちゃんプロジェクト（企画・CV：夢前黎）「つくよみちゃんコーパス」および「利用規約（つくよみちゃんキャラクターライセンス）」
+  \item Wang, C., et al. (2025). Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers. \emph{IEEE Transactions on Audio, Speech and Language Processing}, Vol. 33, pp. 705--718. (arXiv:2301.02111)
+  \item Chen, S., et al. (2024). VALL-E 2: Neural Codec Language Models are Human Parity Zero-Shot Text to Speech Synthesizers. \emph{arXiv preprint arXiv:2406.05370}.
+  \item Kenmochi, H., \& Ohshita, H. (2007). VOCALOID -- Commercial singing synthesizer based on sample concatenation. \emph{Proceedings of Interspeech 2007}, pp. 4009--4010.
+  \item 日テレNEWS（2026）．「【人気声優ら】法務省で“生成AIによる無断利用”めぐる検討会「無断生成反対の思いは一致」」．YouTube，2026年5月28日．\url{https://www.youtube.com/watch?v=BaRrJhCfFyY}．
+  \item D\'efossez, A., et al. (2024). Moshi: a speech-text foundation model for real-time dialogue. \emph{arXiv preprint arXiv:2410.00037}.
+  \item 文化庁．「著作隣接権」．\url{https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/gaiyo/chosaku_rinsetsuken.html}．
+  \item 文化審議会著作権分科会法制度小委員会（2024）．「AIと著作権に関する考え方について」．文化庁，令和6年3月15日．
+  \item つくよみちゃんプロジェクト（企画・CV：夢前黎）．「つくよみちゃんコーパス」および「利用規約（つくよみちゃんキャラクターライセンス）」．\url{https://tyc.rei-yumesaki.net．}
 \end{References}

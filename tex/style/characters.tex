@@ -50,21 +50,22 @@
 %  \CharIcon[<直径>]{<キー>}[<表情>]
 %  表情画像があれば丸く切り抜いて表示、なければ頭文字の丸アイコン
 \newlength\yuru@d
+\let\TalkIconDiameter\yuru@d
 \NewDocumentCommand\CharIcon{O{13mm} m O{neutral}}{%
   \begingroup
     \setlength\yuru@d{#1}%
     \edef\yuru@col{\CharData{#2}{color}}%
     \yuru@setface{#2}{#3}%
     \ifx\yuru@facefile\@empty \yuru@initialicon{#2}%
-    \else \IfFileExists{\yuru@facefile}{\yuru@faceicon}{\yuru@initialicon{#2}}%
+    \else \IfFileExists{\yuru@facefile}{\yuru@faceicon{#2}{#3}}{\yuru@initialicon{#2}}%
     \fi
   \endgroup}
-\newcommand\yuru@faceicon{%
+\newcommand\yuru@faceicon[2]{%
   \begin{tikzpicture}
     \begin{scope}
       \clip (0,0) circle[radius=0.5\yuru@d];
       \fill[white] (0,0) circle[radius=0.5\yuru@d];
-      \node[inner sep=0pt] at (0,-0.14\yuru@d)
+      \node[inner sep=0pt,face/#1/#2/.try] at (0,-0.14\yuru@d)
         {\includegraphics[width=1.55\yuru@d]{\yuru@facefile}};
     \end{scope}
     \draw[\yuru@col,line width=1.1pt] (0,0) circle[radius=0.5\yuru@d];

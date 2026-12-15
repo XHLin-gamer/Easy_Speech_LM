@@ -4,6 +4,12 @@
 %  使い方: \begin{zunda}[surprised] ... \end{zunda}
 % =====================================================================
 
+% --- つくよみちゃん (tsukuyomi)
+\DefineFace{tsukuyomi}{neutral}{01-01 普通に立つ（口開け）}
+\DefineFace{tsukuyomi}{smile}{01-17 にこにこ}
+% 立ち絵の顔が左上に寄っているため、丸枠の直径に合わせて補正。
+\tikzset{face/tsukuyomi/smile/.style={xshift=0.12\TalkIconDiameter,yshift=-0.09\TalkIconDiameter}}
+
 % --- 四国めたん (metan)
 \DefineFace{metan}{neutral}{01_通常_neutral}
 \DefineFace{metan}{look-at-camera}{02_カメラ目線_look-at-camera}
