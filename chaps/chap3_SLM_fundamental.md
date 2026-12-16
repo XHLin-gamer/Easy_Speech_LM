@@ -11,7 +11,7 @@
 つむぎ：復習はあーしが。例えばQwen3の1.7Bは、こんな感じの三段の構造だよ。
 
 <!-- 図：埋め込み表 → Transformer層 × L → 出力層（LMヘッド） -->
-![alt text](assets/chap3_SLM/images/language_model_architecture.png)
+![alt text](assets/chap3_SLM/images/language_model_architecture_page_md.jpg)
 
 <!-- - 埋め込み表：トークンごとに対応するベクトルの表を埋め込み表と呼ばれる。トークンのサイズと同じ行の数があるわ。1行が2048次元のベクトルで、トークンのIDにつき対応するベクトルを引くだけ。 -->
 - 埋め込み：まずはトークンを潜在空間のベクトルに変換するよ。といっても、トークンIDごとの値はもうモデルの訓練のときに決まってるから、保存してある表からIDを参照して取り出すだけなんだよね。そのベクトルを保存する表を『埋め込み表』、表からトークンIDを参照することを『埋め込み』って呼ぶんだよ！
@@ -24,7 +24,7 @@
 
 つむぎ：その通り。だから語彙を増やしたいときは……
 
-![alt text](assets/chap3_SLM/images/speech_token_vocabulary_expansion.png)
+![alt text](assets/chap3_SLM/images/speech_token_vocabulary_expansion_page_md.jpg)
 
 ずんだもん：埋め込み表と出力層に行を足すだけで、真ん中はそのままでいいのだ！
 
@@ -136,7 +136,7 @@
 
 ずんだもん：どういうことなのだ？ トークンはただのIDだから、足し算しても何の意味もないのだ！
 
-![alt text](assets/chap3_SLM/images/codebook_embedding_sum.png)
+![alt text](assets/chap3_SLM/images/codebook_embedding_sum_page_md.jpg)
 
 つむぎ：足すのはトークンIDじゃなくて、埋め込みベクトルだよ。潜在空間の次元数はすでに決まっているから、ベクトル同士なら足し算できるはずでしょ？ 段ごとに専用の埋め込み表を用意して、そこから取り出したベクトルを全部足せば、文字トークンのベクトルと同じサイズになるから、そのまま1列にまとめられるんだよ！
 
@@ -146,7 +146,7 @@
 
 ずんだもん：具体的にどうやって元の複数段に分離するつもりなのだ？
 
-![alt text](assets/chap3_SLM/images/two_stage_speech_token_prediction.png)
+![alt text](assets/chap3_SLM/images/two_stage_speech_token_prediction_page_md.jpg)
 
 めたん：そこは分離用の補助モデルを使うのよ。補助モデルは経験上、小さくても十分なの。まず大きいモデルが、次のフレームに向けた最終層の潜在ベクトルを予測するわ。入力には複数段の情報を足し合わせて入れているから、そのベクトルには、次のフレームの全段分の情報がまとめて記録されているはずなのよ。そして、普通の出力層で1段目のトークンを書き出して、同じ潜在ベクトルをもとに、小さな補助モデルが残りの段を書き出すわ。
 
