@@ -23,20 +23,6 @@ GitHubのSuggestion機能を使うと、1行程度の修正を素早くCommitで
 図の追加や文章構成の大幅な見直しなど、複数行にわたる修正が必要な場合は、該当する PR のブランチに対して直接新しい Commit を追加してください。 -->
 こんにちは、もしくはこんにちわ。こちら、同人誌「萌え声AIを作りましょう 音声言語モデル入門」の公式レポです。
 
-音声言語モデルは言語モデル（そう、あのQwenやLlamaなど）を使って、音声系列の接続を予測することにより、新しく音声を作り出す仕組みです。
-近年の音声言語モデルは驚異的なほどの音声クローン能力を有し、例えば、こちらのようなクローンも簡単にできちゃうです：
-
-||出力音声| 
-|:---:|:---:|
-| 入力（クローン対象） |https://github.com/user-attachments/assets/44a5c41d-318d-4130-a174-03c9103a9579|  
-| 出力|https://github.com/user-attachments/assets/7c6f70e8-e585-4602-b628-fa700ab3d5c8|  
-| 参考音声（つくよみちゃんの録音） | https://github.com/user-attachments/assets/30a3e775-9cf5-4269-8cb3-41b18b175d02|  
-
-そして、少しだけ芝居もかけられます：
-<video controls src="audios/Dio_fish.mp4" title="Title"></video>
-
-本書は言語モデルの基礎から、具体的な音声をトークンにどう変換するのか、言語モデルが音声トークンをどう処理するのかを分かりやすく紹介します。
-
 <p align="center">
   <img src="./chaps/prePrint/preprint_page-0001.jpg" width="24%" />
   <img src="./chaps/prePrint/preprint_page-0002.jpg" width="24%" />
@@ -58,7 +44,19 @@ GitHubのSuggestion機能を使うと、1行程度の修正を素早くCommitで
 
 </details>
 
+音声言語モデルは言語モデル（そう、あのQwenやLlamaなど）を使って、音声系列の接続を予測することにより、新しく音声を作り出す仕組みです。
+近年の音声言語モデルは驚異的なほどの音声クローン能力を有し、例えば、こちらのようなクローンも簡単にできちゃうです：
 
+||出力音声| 
+|:---:|:---:|
+| 入力（クローン対象） |https://github.com/user-attachments/assets/44a5c41d-318d-4130-a174-03c9103a9579|  
+| 出力|https://github.com/user-attachments/assets/7c6f70e8-e585-4602-b628-fa700ab3d5c8|  
+| 参考音声（つくよみちゃんの録音） | https://github.com/user-attachments/assets/30a3e775-9cf5-4269-8cb3-41b18b175d02|  
+
+そして、少しだけ芝居もかけられます：
+<video controls src="audios/Dio_fish.mp4" title="Title"></video>
+
+本書は言語モデルの基礎から、具体的な音声をトークンにどう変換するのか、言語モデルが音声トークンをどう処理するのかを分かりやすく紹介します。
 
 ### 本文目次
 | タイトル　 | 下書き | 校正 | 備考 |
