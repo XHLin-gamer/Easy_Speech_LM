@@ -28,9 +28,9 @@ GitHubのSuggestion機能を使うと、1行程度の修正を素早くCommitで
 
 ||出力音声| 
 |:---:|:---:|
-| 入力（クローン対象） |<video controls src="audios/VOICEACTRESS100_007.mp4" title="Title"></video>|  
-| 出力|<video controls src="audios/VOICEACTRESS100_007.mp4" title="Title"></video>|  
-| 参考音声（つくよみちゃんの録音） |  <video controls src="audios/VOICEACTRESS100_007.mp4" title="Title"></video>|  
+| 入力（クローン対象） |https://github.com/user-attachments/assets/44a5c41d-318d-4130-a174-03c9103a9579|  
+| 出力|https://github.com/user-attachments/assets/7c6f70e8-e585-4602-b628-fa700ab3d5c8|  
+| 参考音声（つくよみちゃんの録音） | https://github.com/user-attachments/assets/30a3e775-9cf5-4269-8cb3-41b18b175d02|  
 
 そして、少しだけ芝居もかけられます：
 <video controls src="audios/Dio_fish.mp4" title="Title"></video>
